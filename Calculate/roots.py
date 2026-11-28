@@ -2,30 +2,32 @@ from .registry import register
 from .validation import *
 from .constants import *
 
+def _sqrt(s):
+    """Requires a finite float s >= 0."""
+    if s == 0.0:
+        return 0.0
+    scale, t = 1.0, s
+    if t < 1e-3 or t > 1e3:
+        for big, small, up, down in LEVELS:
+            while t >= big:
+                t *= small; scale *= up
+            while t < small:
+                t *= big; scale *= down
+    while t >= 4.0:
+        t *= 0.25; scale *= 2.0
+    while t < 1.0:
+        t *= 4.0; scale *= 0.5
+    x = 0.5 * (1.0 + t)
+    for _ in range(5):
+        x = 0.5 * (x + t / x)
+    return x * scale
+
 @register("sqrt")
 def sqrt(s):
     """Return principal square root of s (positive number whose square is s). s must be real and >= 0."""
     s = check_real(s, "s", allow_inf=True)
     [s] = ensure_range(0, INF, True, True, [s])
-    if s == 0.0: return 0.0 # Prevent possible ZeroDivisionError
-    
-    # Scale s into [1, 4) tracking matching factor of 2
-    scale, t = 1.0, s
-    while t >= 4.0:
-        t *= 0.25
-        scale *= 2.0
-    while t < 1.0:
-        t *= 4
-        scale *= 0.5
-
-    # sqrt(t) is within ~15% of (1 + t) / 2 on [1,4)
-    x = 0.5 * (1.0 + t)
-
-    # Newton
-    for _ in range(5):
-        x = 0.5 * (x + t / x)
-
-    return x * scale
+    return _sqrt(s)
 
 @register("cbrt")
 def cbrt(s):
