@@ -1,5 +1,5 @@
-class Token[TType, TValue]:
-    def __init__(self, type: TType, value: TValue):
+class Token[TValue]:
+    def __init__(self, type: str, value: TValue):
         self.type = type
         self.value = value
 
