@@ -1,4 +1,12 @@
-OPERATIONS = {}
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from Calculate.complex import Complex
+
+type Operation = Callable[..., float | int | Complex]
+OPERATIONS: dict[str, Operation] = {}
+
 
 def register(name):
     def decorator(func):
