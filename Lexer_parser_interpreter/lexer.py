@@ -45,19 +45,19 @@ class Lexer:
             originalChar = self.char
             self.IncrementCharacter()  # causes an incrementation so that the new character is the current
             if originalChar == "+":
-                return Token("PLUS", "+")
+                return Token(ParserTokenType.Plus, "+")
             elif originalChar == "-":
-                return Token("MINUS", "-")
+                return Token(ParserTokenType.Minus, "-")
             elif originalChar == "/":
-                return Token("DIV", "/")
+                return Token(ParserTokenType.Div, "/")
             elif originalChar == "*":
-                return Token("MUL", "*")
+                return Token(ParserTokenType.Mul, "*")
             elif originalChar == "^":
-                return Token("POWER", "^")
+                return Token(ParserTokenType.Power, "^")
             elif originalChar == "!":
-                return Token("FACT", "!")
+                return Token(ParserTokenType.Fact, "!")
             elif originalChar == "%":
-                return Token("MOD", "%")
+                return Token(ParserTokenType.Mod, "%")
         raise Exception()
 
     def InterpretBrackets(self) -> Token[str]:
@@ -67,19 +67,19 @@ class Lexer:
                 self.expression[self.idx - 1] in INTEGERS
                 or self.expression[self.idx - 1] == ")"
             ):
-                self.tokens.append(Token("MUL", "*"))
+                self.tokens.append(Token(ParserTokenType.Mul, "*"))
             self.IncrementCharacter()
-            return Token("LPAREN", "(")
+            return Token(ParserTokenType.LParen, "(")
         elif originalChar == ")":
             self.IncrementCharacter()
-            return Token("RPAREN", ")")
+            return Token(ParserTokenType.RParen, ")")
         raise Exception()
 
     def InterpretFunction(self):
         if self.idx > 0 and len(self.tokens) > 0:
             lastToken = self.tokens[-1]  # useful for finding implicit multpilication
-            if lastToken.type == "INT":  # implicit multiplication
-                self.tokens.append(Token("MUL", "*"))
+            if lastToken.type == ParserTokenType.Int:  # implicit multiplication
+                self.tokens.append(Token(ParserTokenType.Mul, "*"))
 
         result = ""
         while (self.char in ALPHABET) and (self.idx < len(self.expression)):
@@ -89,13 +89,13 @@ class Lexer:
         # this runs if a successful thing is found
 
         if result == "sin":
-            return Token("FUNCTION", "SIN")
+            return Token(ParserTokenType.Function, "SIN")
         elif result == "cos":
-            return Token("FUNCTION", "COS")
+            return Token(ParserTokenType.Function, "COS")
         elif result == "tan":
-            return Token("FUNCTION", "TAN")
+            return Token(ParserTokenType.Function, "TAN")
         elif result == "sqrt":
-            return Token("FUNCTION", "SQRT")
+            return Token(ParserTokenType.Function, "SQRT")
         else:
             raise InvalidExpressionError("Result not in functions")
 
@@ -128,28 +128,27 @@ class Lexer:
 
         if result:
             if floating and not negative:
-                return Token("FLT", float(result))
+                return Token(ParserTokenType.Float, float(result))
             elif floating and negative:
-                return Token("FLT", 0 - float(result))
+                return Token(ParserTokenType.Float, 0 - float(result))
             elif not floating and not negative:
-                return Token("INT", int(result))
+                return Token(ParserTokenType.Int, int(result))
             elif not floating and negative:
-                return Token("INT", 0 - int(result))
+                return Token(ParserTokenType.Int, 0 - int(result))
         elif len(result) == 0 and negative:  # caused by doing something like -(8)
-            return Token("NEGATE", -1)
+            return Token(ParserTokenType.Negate, -1)
         else:
-            return Token(
-                "WHITELIST", -1
-            )  # essentially a useless token. Should be discarded
-
+            return None
         raise MissingTokenError("The expression has been inputted in a malformed way.")
 
     def InterpretVariable(self):
         currChar = self.char
         if len(self.tokens) > 0 and self.idx > 0:
             lastToken = self.tokens[-1]
-            if lastToken.type == "INT":  # implicit multiplication of a variable
-                self.tokens.append(Token("MUL", "*"))
+            if (
+                lastToken.type == ParserTokenType.Int
+            ):  # implicit multiplication of a variable
+                self.tokens.append(Token(ParserTokenType.Mul, "*"))
 
         self.IncrementCharacter()
         return Variable(
@@ -178,7 +177,7 @@ class Lexer:
                 )
             ):
                 resultantToken = self.InterpretNumber()
-                if resultantToken.type != "WHITELIST":
+                if resultantToken is not None:
                     self.tokens.append(resultantToken)
 
             if self.char in ARITHMETIC_OPERATORS:
@@ -222,7 +221,7 @@ class Lexer:
             raise InvalidParenthesisError("The parenthesis do not cancel out")
 
         # add an EOL (End of line) token on the end of the lexed token output
-        self.tokens.append(Token("EOL:", "-1"))
+        self.tokens.append(Token(ParserTokenType.EOF, "-1"))
 
         return self.tokens
 
