@@ -1,9 +1,11 @@
-from Lexer_parser_interpreter.lexer import Token
-import pytest
+from collections.abc import Callable, Generator
 from typing import Any, NoReturn, cast
-from collections.abc import Generator, Callable
-from Lexer_parser_interpreter import lexer, parser
+
+import pytest
+
 from Graphing import grapher
+from Lexer_parser_interpreter import lexer, parser
+from Lexer_parser_interpreter.lexer import Token
 
 
 def generator_to_function[TOut, TSend](

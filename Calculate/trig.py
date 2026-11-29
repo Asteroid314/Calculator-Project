@@ -1,7 +1,8 @@
-from .validation import *
-from .registry import register
 from .constants import *
-from .roots import _sqrt, _split
+from .registry import register
+from .roots import _split, _sqrt
+from .validation import *
+
 
 def _clean(value, eps=1e-14):
     """Reduces values below eps in magnitude to 0."""

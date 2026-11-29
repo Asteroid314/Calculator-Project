@@ -1,5 +1,6 @@
-from .validation import *
 from .registry import register
+from .validation import *
+
 
 @register("add")
 def add(x, y):

@@ -1,6 +1,7 @@
+from .constants import *
 from .errors import *
 from .tokens import *
-from .constants import *
+
 
 class Lexer:
     def __init__(self):

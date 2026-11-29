@@ -1,6 +1,8 @@
+from Calculate.registry import execute
+
 from .errors import *
 from .lexer import *
-from Calculate.registry import execute
+
 
 class Parser:
     def __init__(self):

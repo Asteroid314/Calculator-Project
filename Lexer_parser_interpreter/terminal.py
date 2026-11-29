@@ -1,5 +1,7 @@
-from . import lexer, parser
 from Graphing import grapher
+
+from . import lexer, parser
+
 
 def RunTerminal(message, shouldReturn):
 

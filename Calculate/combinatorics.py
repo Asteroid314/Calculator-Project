@@ -1,5 +1,6 @@
-from .validation import *
 from .registry import register
+from .validation import *
+
 
 @register("factorial")
 def factorial(x):
@@ -39,6 +40,6 @@ def permutation(n, k):
     if k > n:
         return 0
     result = 1
-    for i in range(0, k):
+    for i in range(k):
         result *= (n - i)
     return result

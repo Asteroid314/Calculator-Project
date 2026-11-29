@@ -1,6 +1,7 @@
+from .constants import *
 from .registry import register
 from .validation import *
-from .constants import *
+
 
 def _sqrt(s):
     """Requires a finite float s >= 0."""

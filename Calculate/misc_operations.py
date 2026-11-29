@@ -1,6 +1,7 @@
 from .registry import register
 from .validation import *
 
+
 @register("floor")
 def floor(x):
     """Largest integer <= x."""

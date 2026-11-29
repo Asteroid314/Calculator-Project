@@ -1,6 +1,7 @@
 from .registry import register
 from .validation import *
 
+
 class Complex:
     def __init__(self, re, im):
         self.Re = re
