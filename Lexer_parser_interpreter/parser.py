@@ -59,11 +59,11 @@ class Parser:
                 negative = True
                 self.EatToken(ParserTokenType.Negate)
 
-            if curr_token.type == ParserTokenType.Int:
-                self.EatToken(ParserTokenType.Int)
+            # if curr_token.type == ParserTokenType.Int:
+            #     self.EatToken(ParserTokenType.Int)
 
-            elif curr_token.type == ParserTokenType.Float:
-                self.EatToken(ParserTokenType.Float)
+            # elif curr_token.type == ParserTokenType.Float:
+            #     self.EatToken(ParserTokenType.Float)
 
             # there is a more efficient way to do this, but ultimately I can't be bothered to implement it.
 
