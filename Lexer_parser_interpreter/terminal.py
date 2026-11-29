@@ -5,18 +5,20 @@ from . import lexer, parser
 
 def RunTerminal(message, shouldReturn):
 
-    myLexer = lexer.Lexer() #cba to get better method
+    myLexer = lexer.Lexer()  # cba to get better method
     myParser = parser.Parser()
 
     print(message)
-    
+
     while True:
-        uinput = input('> ')
-        if uinput == 'M': #a menu call has been made, no point to even start lexing
-            menuInput = input("You have entered the menu, type C to start calculating again, type G to enter graphing mode: ")
-            if menuInput == 'C':
+        uinput = input("> ")
+        if uinput == "M":  # a menu call has been made, no point to even start lexing
+            menuInput = input(
+                "You have entered the menu, type C to start calculating again, type G to enter graphing mode: "
+            )
+            if menuInput == "C":
                 continue
-            elif menuInput == 'G': #the user has entered graphing mode
+            elif menuInput == "G":  # the user has entered graphing mode
                 grapher.create_y_vals()
         else:
             myLexer.ResetInitialise(uinput, 0)
@@ -25,5 +27,5 @@ def RunTerminal(message, shouldReturn):
             parsedResult = myParser.AddSub()
             if shouldReturn:
                 return parsedResult
-            
+
             print(parsedResult.value)

@@ -1,5 +1,10 @@
-class Token[TValue]:
-    def __init__(self, type: str, value: TValue):
+from typing import Any, Generic, TypeVar
+
+T_co = TypeVar("T_co", covariant=True)
+
+
+class Token(Generic[T_co]):
+    def __init__(self, type: str, value: T_co):
         self.type = type
         self.value = value
 
@@ -18,7 +23,7 @@ class Variable:
     def getValue(self):
         return self.value
 
-    def setValue(self, toSet) -> float:
+    def setValue(self, toSet: Any) -> float:
         if type(toSet) == int or type(toSet) == float:
             self.value = toSet
             return toSet
