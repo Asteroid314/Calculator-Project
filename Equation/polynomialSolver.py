@@ -1,4 +1,5 @@
-from Calculate.operations import Operation, VariableValueError, VariableTypeError
+from Calculate.operations import Operation, VariableTypeError
+
 
 class InvalidPolynomialError(ValueError):
     pass
@@ -31,7 +32,7 @@ class PolynomialSolver:
             print(f"A polynomial cannot have non-integer degree {d}.")
         except ValueError:
             if d == 0:
-                print(f"A degree-0 polynomial equation has no solutions.")
+                print("A degree-0 polynomial equation has no solutions.")
             elif d < 0:
                 print(f"A polynomial cannot have negative degree {d}.")
             else:
@@ -58,7 +59,7 @@ class PolynomialSolver:
             print(f"Coefficient of term in x^{e.index} in polynomial cannot have non-numeric value {e.value}.")
             return False
         except ZeroDivisionError:
-            print(f"Leading coefficient of polynomial cannot equal 0.")
+            print("Leading coefficient of polynomial cannot equal 0.")
             return False
 
     # Solves polynomial equations of degree 1

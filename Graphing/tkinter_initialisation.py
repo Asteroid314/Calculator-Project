@@ -1,5 +1,6 @@
 import tkinter
 
+
 class GraphVisualiser:
     def __init__(self):
         pass
