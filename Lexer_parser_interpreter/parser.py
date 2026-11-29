@@ -15,12 +15,14 @@ class Parser:
     def __init__(self):
         self.idx = 0
         self.tokensArray: list[Token[TokenValueType]] = None
-        self.token: Token[TokenValueType] = None
+
+    @property
+    def token(self):
+        return self.tokensArray[self.idx]
 
     def IncrementCharacter(self):
         self.idx += 1
         if self.token.type != ParserTokenType.EOF:
-            self.token = self.tokensArray[self.idx]
             return self.token
         return False
 
@@ -182,4 +184,3 @@ class Parser:
     def ResetParser(self, newTokensArray: list[Token[TokenValueType]]):
         self.idx = 0
         self.tokensArray = newTokensArray
-        self.token = self.tokensArray[self.idx]
