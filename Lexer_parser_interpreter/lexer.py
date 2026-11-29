@@ -57,13 +57,18 @@ class Lexer:
             return Token('RPAREN', ')')
 
     def InterpretFunction(self):
+        if self.idx > 0 and len(self.tokens) > 0:
+            lastToken = self.tokens[-1] #useful for finding implicit multpilication
+            if lastToken.type == 'INT': #implicit multiplication
+                self.tokens.append(Token('MUL', '*'))
+            
         result = ''
         while (self.char in ALPHABET) and (self.idx < len(self.expression)):
             result += self.char
             self.IncrementCharacter()
 
         #this runs if a successful thing is found
-
+        
         if result == 'sin':
             return Token('FUNCTION', 'SIN')
         elif result == 'cos':
@@ -117,6 +122,11 @@ class Lexer:
         
     def InterpretVariable(self):
         currChar = self.char
+        if len(self.tokens) > 0 and self.idx > 0:
+            lastToken = self.tokens[-1]
+            if lastToken.type == 'INT': #implicit multiplication of a variable
+                self.tokens.append(Token('MUL', '*'))
+            
         self.IncrementCharacter()
         return Variable(currChar, self.variableSetValue) #there is simply no point to check, as all variables have the same type anyways
 
