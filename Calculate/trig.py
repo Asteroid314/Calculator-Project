@@ -1,7 +1,7 @@
 from .validation import *
 from .registry import register
 from .constants import *
-from .roots import sqrt
+from .roots import _sqrt, _split
 
 def _clean(value, eps=1e-14):
     """Reduces values below eps in magnitude to 0."""
@@ -55,25 +55,38 @@ def tangent(x):
     cordic_result = ensure_not_all(0, cordic_result)
     return cordic_result[1] / cordic_result[0]
 
+def _arcsine(x):
+    """Core routine. Requires a float with -1 <= x <= 1 (validated by 
+    arcsine)."""
+    negative = x < 0.0
+    ax = -x if negative else x
+
+    if ax < 0.5:
+        if ax < 2.0 ** -26:
+            return x
+        t = ax * ax
+        p = t * (ASIN_P0 + t * (ASIN_P1 + t * (ASIN_P2 + t * (ASIN_P3 + t * (ASIN_P4 + t * ASIN_P5)))))
+        q = 1.0 + t * (ASIN_Q1 + t * (ASIN_Q2 + t * (ASIN_Q3 + t * ASIN_Q4)))
+        result = ax + ax * (p / q)
+    else:
+        t = (1.0 - ax) * 0.5
+        p = t * (ASIN_P0 + t * (ASIN_P1 + t * (ASIN_P2 + t * (ASIN_P3 + t * (ASIN_P4 + t * ASIN_P5)))))
+        q = 1.0 + t * (ASIN_Q1 + t * (ASIN_Q2 + t * (ASIN_Q3 + t * ASIN_Q4)))
+        s = _sqrt(t)
+        if ax >= 0.975:
+            result = PIO2_HI - (2.0 * (s + s * (p / q)) - PIO2_LO)
+        else:
+            w = _split(s)
+            c = (t - w * w) / (s + w)
+            r = p / q
+            result = PIO4_HI - ((2.0 * s * r - (PIO2_LO - 2.0 * c)) - (PIO4_HI - 2.0 * w))
+
+    return -result if negative else result
+
 @register("arcsine")
 def arcsine(x):
     """Return arcsine (radians) of x. x must be real and -1 <= x <= 1."""
     x = check_real(x, "x")
-    x = ensure_domain(x, 1)
-    negative = x < 0.0
-    ax = abs(x)
-    if ax <= 0.5:
-        if ax < 2.0 ** -26:
-            return x
-        z = ax * ax
-    else:
-        z = 0.5 * (1.0 - ax)
-    p = z * (ASIN_P0 + z * (ASIN_P1 + z * (ASIN_P2 + z * (ASIN_P3 + z * (ASIN_P4 + z * ASIN_P5)))))
-    q = 1.0 + z * (ASIN_Q1 + z * (ASIN_Q2 + z * (ASIN_Q3 + z * ASIN_Q4)))    
-    r = p / q
-    if ax <= 0.5:
-        result = ax + ax * r
-    else:
-        s = sqrt(z)
-        result = PI / 2 - 2.0 * (s + s * r)
-    return -result if negative else result
+    ensure_domain(x, 1)
+    return _arcsine(float(x))
+    
