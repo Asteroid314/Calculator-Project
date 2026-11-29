@@ -21,6 +21,6 @@ def execute(name: str, *operands: Any):
         operation = OPERATIONS[name]
 
     except KeyError:
-        raise ValueError(f"Unknown operation '{operation}'")
+        raise ValueError(f"Unknown operation '{name}'")
 
     return operation(*operands)
