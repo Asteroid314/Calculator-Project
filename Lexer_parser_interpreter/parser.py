@@ -10,7 +10,7 @@ class Parser:
 
     def IncrementCharacter(self):
         self.idx += 1
-        if self.token.type != 'EOF':
+        if self.token.type != 'EOL':
             self.token = self.tokensArray[self.idx]
             return self.token
         return False
