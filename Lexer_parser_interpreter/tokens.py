@@ -31,7 +31,7 @@ class Token(Generic[T_co]):
         return self.value
 
 
-class Variable:
+class Variable(Token[float]):
     def __init__(
         self, character: str, value: float = 0
     ):  # variable values default to 0, just like in a normal calculator

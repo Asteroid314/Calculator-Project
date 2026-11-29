@@ -3,7 +3,7 @@ from .registry import register
 from .validation import *
 
 
-def _sqrt(s):
+def _sqrt(s: float):
     """Requires a finite float s >= 0."""
     if s == 0.0:
         return 0.0
@@ -11,17 +11,22 @@ def _sqrt(s):
     if t < 1e-3 or t > 1e3:
         for big, small, up, down in LEVELS:
             while t >= big:
-                t *= small; scale *= up
+                t *= small
+                scale *= up
             while t < small:
-                t *= big; scale *= down
+                t *= big
+                scale *= down
     while t >= 4.0:
-        t *= 0.25; scale *= 2.0
+        t *= 0.25
+        scale *= 2.0
     while t < 1.0:
-        t *= 4.0; scale *= 0.5
+        t *= 4.0
+        scale *= 0.5
     x = 0.5 * (1.0 + t)
     for _ in range(5):
         x = 0.5 * (x + t / x)
     return x * scale
+
 
 @register("sqrt")
 def sqrt(s):
@@ -30,13 +35,14 @@ def sqrt(s):
     [s] = ensure_range(0, INF, True, True, [s])
     return _sqrt(s)
 
+
 @register("cbrt")
 def cbrt(s):
     """Return principal cube root of s (number whose cube is s). s must be real."""
     s = check_real(s, "s", allow_inf=True)
 
     if s == 0.0:
-        return 0.0 # Prevent possible ZeroDivisionError
+        return 0.0  # Prevent possible ZeroDivisionError
 
     negative = s < 0.0
     t = -s if negative else s
@@ -60,6 +66,7 @@ def cbrt(s):
     result = x * scale
     return -result if negative else result
 
+
 def _pow2(k):
     """Exact 2**k for -1074 <= k <= 1023 (integer k)."""
     base = 2.0 if k >= 0 else 0.5
@@ -72,9 +79,10 @@ def _pow2(k):
         k >>= 1
     return r
 
+
 def _scale2(x, k):
     """x * 2**k with correct overflow/underflow and rounding."""
-    if k> 2200:
+    if k > 2200:
         k = 2200
     elif k < -2300:
         k = -2300
@@ -85,6 +93,7 @@ def _scale2(x, k):
         x *= TWO_M1000
         k += 1000
     return x * _pow2(k)
+
 
 def _decompose(a):
     """a > 0 finite -> (m, e) with a = m * 2**e, m in [sqrt(1/2), sqrt(2))."""
@@ -106,6 +115,7 @@ def _decompose(a):
         e += 1
     return a, e
 
+
 def _ln_m(m):
     """ln(m) for m in [sqrt(1/2), sqrt(2)) via 2*atanh((m-1)/(m+1))."""
     f = (m - 1.0) / (m + 1.0)
@@ -114,6 +124,7 @@ def _ln_m(m):
     for j in range(11, 0, -1):
         p = p * f2 + 1.0 / (2 * j + 1)
     return 2.0 * f + 2.0 * f * f2 * p
+
 
 def _exp(w):
     """e**w, w finite."""
@@ -124,10 +135,12 @@ def _exp(w):
         q = 1.0 + q * r / i
     return _scale2(1.0 + r * q, k)
 
+
 def _split(a):
     c = 134217729.0 * a
     hi = c - (c - a)
     return hi, a - hi
+
 
 def _two_prod(a, b):
     """(p, err) with a*b == p + err exactly."""
@@ -136,6 +149,7 @@ def _two_prod(a, b):
     bh, bl = _split(b)
     err = ((ah * bh - p) + ah * bl + al * bh) + al * bl
     return p, err
+
 
 def _ipow(x, p):
     r = 1.0
@@ -146,9 +160,10 @@ def _ipow(x, p):
         p >>= 1
     return r
 
+
 def _nth_root(s, n, polish=True):
     """Core routine. Requires validated input.
-       I don't want to explain how this works."""
+    I don't want to explain how this works."""
     if n < 0.0:
         return 1.0 / nth_root(s, -n, polish)
     if n == 1.0:
@@ -191,6 +206,7 @@ def _nth_root(s, n, polish=True):
 
     r = _scale2(x, k)
     return -r if negative else r
+
 
 @register("nth_root")
 def nth_root(s, n, polish=True):
