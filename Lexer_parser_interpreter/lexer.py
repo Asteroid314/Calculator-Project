@@ -30,20 +30,7 @@ class Lexer:
         else:
             originalChar = self.char
             self.IncrementCharacter() #causes an incrementation so that the new character is the current
-            if originalChar == '+':
-                return Token('PLUS', '+')
-            elif originalChar == '-':
-                return Token('MINUS', '-')
-            elif originalChar == '/':
-                return Token('DIV', '/')
-            elif originalChar == '*':
-                return Token('MUL', '*')
-            elif originalChar == '^':
-                return Token('POWER', '^')
-            elif originalChar == '!':
-                return Token('FACT', '!')
-            elif originalChar == '%':
-                return Token('MOD', '%')
+            return Token(ARITHMETIC_OPERATORS[originalChar], originalChar)
             
     def InterpretBrackets(self) -> Token:
         originalChar = self.char
@@ -69,14 +56,8 @@ class Lexer:
 
         #this runs if a successful thing is found
         
-        if result == 'sin':
-            return Token('FUNCTION', 'SIN')
-        elif result == 'cos':
-            return Token('FUNCTION', 'COS')
-        elif result == 'tan':
-            return Token('FUNCTION', 'TAN')
-        elif result == 'sqrt':
-            return Token('FUNCTION', 'SQRT')
+        if result in FUNCTIONS_DICT:
+            return Token('FUNCTION', FUNCTIONS_DICT[result])
         else:
             raise InvalidExpressionError("Result not in functions")
         
@@ -165,7 +146,7 @@ class Lexer:
                     raise InvalidParenthesisError("The parenthesis are ordered incorrectly.")
                 self.tokens.append(self.InterpretBrackets())
 
-            if self.char not in ARITHMETIC_OPERATORS and self.char not in INTEGERS and self.char not in BRACKETS and self.char not in WHITELISTED and self.char not in FUNCTIONS and self.char not in ALPHABET and self.char not in VARIABLES: #this should not occur, however there will be more debug added later
+            if self.char not in ARITHMETIC_OPERATORS and self.char not in INTEGERS and self.char not in BRACKETS and self.char not in WHITELISTED and self.char not in ALPHABET and self.char not in VARIABLES: #this should not occur, however there will be more debug added later
                 raise InvalidExpressionError(f"This character is not in the available syntax: {self.char}")
 
 
