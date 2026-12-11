@@ -17,7 +17,7 @@ def RunTerminal(message, shouldReturn):
             elif menuInput == 'G': #the user has entered graphing mode
                 grapher.create_y_vals()
             elif menuInput == 'S':
-                angleUnit, mode = settings.DisplaySettingsMenu()
+                angleUnit, mode = settings.DisplaySettingsMenu('degree', 'normal')
                 
         else:
             myLexer.ResetInitialise(uinput, 0)
