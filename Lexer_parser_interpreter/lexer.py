@@ -46,7 +46,7 @@ class Lexer:
     def InterpretFunction(self):
         if self.idx > 0 and len(self.tokens) > 0:
             lastToken = self.tokens[-1] #useful for finding implicit multpilication
-            if lastToken.type == 'INT': #implicit multiplication
+            if lastToken.type == 'INT' or lastToken.type == 'RPAREN': #implicit multiplication
                 self.tokens.append(Token('MUL', '*'))
             
         result = ''

@@ -3,7 +3,7 @@ from Graphing import grapher
 
 def RunTerminal(message, shouldReturn):
     angleUnit = 'degree' #defaults to this
-    myLexer = lexer.Lexer() #cba to get better method
+    myLexer = lexer.Lexer()
     myParser = parser.Parser()
 
     print(message)
