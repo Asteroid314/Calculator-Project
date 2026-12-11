@@ -83,6 +83,10 @@ class Parser:
                 toBePassed.value = execute("tangent", execute("deg_to_rad", toBePassed.value))
             elif leftToken.value == 'SQRT':
                 toBePassed.value = execute("sqrt", toBePassed.value)
+            elif leftToken.value == 'CBRT':
+                toBePassed.value = execute("cbrt", toBePassed.value)
+            elif leftToken.value == 'ARCSINE':
+                toBePassed.value = execute("rad_to_deg", execute("arcsine", toBePassed.value))
                 
             return toBePassed
         return leftToken
