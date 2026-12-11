@@ -1,7 +1,7 @@
-from errors import *
+from .errors import *
 
 def DisplaySettingsMenu(angleUnit, mode):
-    print('SETTINGS')
+    print('   SETTINGS\n--------------')
     print("Current angle unit: ", angleUnit)
     print("Current numerical mode: ", mode)
 
@@ -17,4 +17,8 @@ def DisplaySettingsMenu(angleUnit, mode):
         else:
             raise InvalidExpressionError("The new angle unit you entered was incorrect.")
     elif changeInput == 2:
-        
+        complexMode = input("Enter 'complex' for complex mode: ")
+        if complexMode.upper() == 'COMPLEX':
+            mode = 'complex'
+            
+    return angleUnit, mode

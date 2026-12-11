@@ -7,6 +7,7 @@ class Parser:
         self.idx = 0
         self.tokensArray = None
         self.token = None
+        self.angleUnit = 'degree'
 
     def IncrementCharacter(self):
         self.idx += 1
@@ -20,9 +21,6 @@ class Parser:
             self.IncrementCharacter()
         else:
             raise EatingTokenError(f"The token type you are inputting does not match the current token type: inputted type {tokenType}, correct type {self.token.type}")
-        
-    def Peek(self): #deprecated
-        return self.tokensArray[self.idx + 1]
         
     def Factor(self):
         curr_token = self.token
@@ -45,22 +43,20 @@ class Parser:
                 negative = True
                 self.EatToken('NEGATE')
                 
-            if curr_token.type == 'INT':
-                self.EatToken('INT')
+            if self.token.type == 'LPAREN':
+                self.EatToken('LPAREN')
+                result = self.AddSub()
+                if negative:
+                    result.value = 0 - result.value #negating the value
+
+                self.EatToken('RPAREN')
+                return result
+            
+            elif self.token.type == 'FUNCTION':
+                self.EatToken('FUNCTION')
                 
-            elif curr_token.type == 'FLT':
-                self.EatToken('FLT')
-            
-            #there is a more efficient way to do this, but ultimately I can't be bothered to implement it.
-            
-            self.EatToken('LPAREN')
-            result = self.AddSub()
-            if negative:
-                result.value = 0 - result.value #negating the value
-
-            self.EatToken('RPAREN')
-
-            return result
+            else:
+                raise InvalidExpressionError("The expression is valid at index: ", self.idx)
         else:
             raise InvalidExpressionError("The expression is invalid at index: ", self.idx)
         
@@ -86,12 +82,13 @@ class Parser:
             elif leftToken.value == 'CBRT':
                 toBePassed.value = execute("cbrt", toBePassed.value)
             elif leftToken.value == 'ARCSINE':
-                toBePassed.value = execute("rad_to_deg", execute("arcsine", toBePassed.value))
+                if self.angleUnit == 'degree':
+                    toBePassed.value = execute("rad_to_deg", execute("arcsine", toBePassed.value))
+                elif self.angleUnit == 'radian':
+                    toBePassed = execute("arcsine", toBePassed.value)
                 
             return toBePassed
-        return leftToken
-            
-            
+        return leftToken   
 
     def Power(self):
         leftToken = self.FunctionsParsing()
@@ -144,7 +141,8 @@ class Parser:
 
         return leftToken
 
-    def ResetParser(self, newTokensArray):
+    def ResetParser(self, newTokensArray, newAngleUnit):
         self.idx = 0
         self.tokensArray : list = newTokensArray
         self.token : Token = self.tokensArray[self.idx]
+        self.angleUnit : str = newAngleUnit
