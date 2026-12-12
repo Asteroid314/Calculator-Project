@@ -1,24 +1,38 @@
 from .constants import *
 
-def ensure_range(min, max, min_inclusive : bool, max_inclusive : bool, operands : list) -> list:
+def ensure_range(lower, upper, min_inclusive, max_inclusive, operands : list) -> list:
     """Return all operands if they fall into the required range.
     Else raise ValueError."""
+    
     for operand in operands:
-        if min_inclusive and operand < min:
-            raise ValueError(f"All operands must be greater than or equal to {min}.")
-        elif operand <= min:
-            raise ValueError(f"All operands must be greater than {min}.")
-        elif max_inclusive and operand > max:
-            raise ValueError(f"All operands must be less than or equal to {max}.")
-        elif operand >= max:
-            raise ValueError(f"All operands must be less than {max}.")
+        if operand < lower or (operand == lower and not min_inclusive):
+            raise ValueError(
+                f"All operands must be {'greater than or equal to' if min_inclusive else 'greater than'} {lower}."
+            )
+        
+        if operand > upper or (operand == upper and not max_inclusive):
+            raise ValueError(
+                f"All operands must be {'less than or equal to' if max_inclusive else 'less than'} {upper}."
+            )
+    
     return operands
 
 def ensure_integer(x, name="x", allow_inf=True):
-    if not allow_inf and (x == INF or x == -INF):
-        raise ValueError("{name} must be a finite integer")
-    elif allow_inf and not isinstance(x, int):
-        raise ValueError("{name} must be an integer")
+    """Return x if it is an integer, else raise.
+    
+    TypeError : not an integer (bool rejected).
+    ValueError : infinity when allow_inf is False.
+    """
+    if isinstance(x, bool):
+        raise TypeError(f"{name} must be an integer")
+
+    if isinstance(x, float) and abs(x) == INF:
+        if allow_inf:
+            return x
+        raise ValueError(f"{name} must be a finite integer")
+
+    if not isinstance(x, int):
+        raise ValueError(f"{name} must be an integer")
     return x      
 
 def ensure_not_all(val, operands : list):
@@ -29,12 +43,19 @@ def ensure_not_all(val, operands : list):
             return operands
     raise ValueError(f"Not all operands can equal {val}.")
 
-def ensure_domain(value, max):
-    """Ensure value is less than or equal to max in magnitude."""
-    if abs(value) > max:
+def ensure_domain(value, limit):
+    """Ensure |value| <= limit."""
+    check_real(value, "x")
+    check_real(limit, "limit")
+
+    if limit < 0:
+        raise ValueError(f"Domain limit must be non-negative")
+    
+    if abs(value) > limit:
         raise ValueError(
-            f"Domain error: |x| must be <= {max} (currently {value})."
+            f"Domain error: |x| must be <= {limit} (currently {value})."
         )
+    
     return value
 
 def check_real(x, name="x", allow_inf=False):
@@ -48,46 +69,41 @@ def check_real(x, name="x", allow_inf=False):
     if isinstance(x, float):
         if x != x:
             raise ValueError(f"{name} must not be NaN")
-        if not allow_inf and (x == INF or x == -INF):
+        if not allow_inf and abs(x) == INF:
             raise ValueError(f"{name} must be finite")
     return x
 
 def validate_nth_root(s, n):
-    """Return (s, n) as floats, or raise TypeError / ValueError."""
-    for name, v in (("s", s), ("n", n)):
-        if isinstance(v, bool) or not isinstance(v, (int, float)):
-            raise TypeError(f"{name} must be a real number, got {type(v).__name__}")
-    try:
-        s, n = float(s), float(n)
-    except OverflowError:
-        raise ValueError("s and n must be representable as finite floats") from None
+    """Validate operands for real nth-root operation."""
 
-    if s != s or n != n:
-        raise ValueError("s and n must not be NaN")
-    if s == INF or s == -INF or n == INF or n == -INF:
-        raise ValueError("s and n must be finite")
-    if n == 0.0:
+    s = check_real(s, "s")
+    n = check_real(n, "n")
+
+    if n == 0:
         raise ValueError("n must be non-zero")
-    if s < 0.0 and (n != int(n) or int(n) % 2 == 0):
+
+    if s < 0 and (not isinstance(n, int) or n % 2 == 0):
         raise ValueError("negative s requires an odd integer n")
-    if s == 0.0 and n < 0.0:
-        raise ValueError("0 has no root with negative n (division by zero)")
+
+    if s == 0 and n < 0:
+        raise ValueError("0 has no root with negative n")
+
     return s, n
 
 def validate_power(x, y):
     x = check_real(x, "x", allow_inf=True)
     y = check_real(y, "y", allow_inf=True)
-    x, y = ensure_not_all(0, [x, y])
-    if x == 1 and y == INF:
-        raise ValueError("x, y cannot be 1, INF")
-    elif x == INF and y == 0:
+    
+    ensure_not_all(0, [x, y])
+
+    if x == INF and y == 0:
         raise ValueError("x, y cannot be INF, 0")
     elif x == 0 and y < 0:
         raise ValueError("x cannot equal 0 if y<0")
-    elif x < 0 and type(y) != int:
+    elif x < 0 and not isinstance(y, int):
         raise ValueError("x cannot be negative if y is not an integer")
-    else:
-        return x, y
+    
+    return x, y
 
 def validate_multiply(x, y):
     """Return x, y if valid (real and not 0 and INF).
