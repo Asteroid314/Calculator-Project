@@ -22,14 +22,14 @@ def _sqrt(s):
         x = 0.5 * (x + t / x)
     return x * scale
 
-@register("sqrt")
+@register("sqrt", "Square root", 1)
 def sqrt(s):
     """Return principal square root of s (positive number whose square is s). s must be real and >= 0."""
     s = check_real(s, "s", allow_inf=True)
     [s] = ensure_range(0, INF, True, True, [s])
     return _sqrt(s)
 
-@register("cbrt")
+@register("cbrt", "Cube root", 1)
 def cbrt(s):
     """Return principal cube root of s (number whose cube is s). s must be real."""
     s = check_real(s, "s", allow_inf=True)
@@ -191,7 +191,7 @@ def _nth_root(s, n, polish=True):
     r = _scale2(x, k)
     return -r if negative else r
 
-@register("nth_root")
+@register("nth_root", "n-th root", 2)
 def nth_root(s, n, polish=True):
     """Return principal n-th root of s (number whose n-th power is s). s and n must satisfy various criteria (see validate_nth_root)."""
     s, n = validate_nth_root(s, n)

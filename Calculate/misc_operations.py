@@ -1,7 +1,7 @@
 from .registry import register
 from .validation import *
 
-@register("floor")
+@register("floor", "Floor", 1)
 def floor(x):
     """Largest integer <= x."""
     x = check_real(x)
@@ -10,7 +10,7 @@ def floor(x):
     t = int(x)                     # Truncates towards zero
     return t - 1 if x < t else t   # x < t only for negative non-integer x
 
-@register("ceil")
+@register("ceil", "Ceiling", 1)
 def ceil(x):
     """Smallest integer >= x."""
     x = check_real(x)
@@ -19,7 +19,7 @@ def ceil(x):
     t = int(x)
     return t + 1 if x > t else t   # x > t only for positive non-integer x
 
-@register("absolute")
+@register("absolute", "Absolute value", 1)
 def absolute(x):
     """|x|. Infinity is allowed (|+-inf| = inf); NaN is rejected."""
     x = check_real(x, allow_inf=True)

@@ -1,7 +1,7 @@
 from .validation import *
 from .registry import register
 
-@register("factorial")
+@register("factorial", "Factorial", 1)
 def factorial(x):
     """Return product of integers 1 to x, provided x is an integer >= 0."""
     x = ensure_integer(x, "x", allow_inf=True)
@@ -14,7 +14,7 @@ def factorial(x):
         result *= i
     return result
 
-@register("choose")
+@register("choose", "Combination", 2)
 def choose(n, r):
     """Return n!/(r!*(n-r)!), provided n, r are integers, 0 <= n and 0 <= r <= n."""
     n = ensure_integer(n, "n", allow_inf=False)
@@ -28,7 +28,7 @@ def choose(n, r):
         result = (result * (n - i + 1)) // i
     return result
 
-@register("permutation")
+@register("permutation", "Permutation", 2)
 def permutation(n, k):
     """Return n!/(n-k)! or 0 when k>n, provided n, k are integers >= 0."""
     n = ensure_integer(n, "n", allow_inf=False)
