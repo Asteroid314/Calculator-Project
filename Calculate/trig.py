@@ -76,7 +76,7 @@ def _arcsine(x):
         if ax >= 0.975:
             result = PIO2_HI - (2.0 * (s + s * (p / q)) - PIO2_LO)
         else:
-            w = _split(s)
+            w = _split(s)[0]
             c = (t - w * w) / (s + w)
             r = p / q
             result = PIO4_HI - ((2.0 * s * r - (PIO2_LO - 2.0 * c)) - (PIO4_HI - 2.0 * w))
