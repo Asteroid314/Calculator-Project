@@ -12,6 +12,8 @@ class Operation:
                 f"Expected {self.arity} operands, got {len(operands)}"
             )
 
+        return self.function(*operands)
+
 def register(name, description="", arity=None):
     def decorator(func):
         if name in OPERATIONS:
