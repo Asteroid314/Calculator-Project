@@ -1,7 +1,7 @@
 from .validation import *
-from .registry import register
+from .registry import REGISTRY
 
-@register("add", "Addition", 2)
+@REGISTRY.register("add", "Addition", 2)
 def add(x, y):
     """Return sum of x and y. x, y must be real."""
     x = check_real(x, "x", allow_inf=True)
@@ -9,7 +9,7 @@ def add(x, y):
 
     return x + y
 
-@register("subtract", "Subtraction", 2)
+@REGISTRY.register("subtract", "Subtraction", 2)
 def subtract(x, y):
     """Return difference between x and y. x, y must be real but not both infinite."""
     x = check_real(x, "x", allow_inf=True)
@@ -18,35 +18,35 @@ def subtract(x, y):
 
     return x - y
 
-@register("multiply", "Multiplication", 2)
+@REGISTRY.register("multiply", "Multiplication", 2)
 def multiply(x, y):
     """Return product of x and y. x, y must satisfy various criteria (see validate_multiply)."""
     x, y = validate_multiply(x, y)
 
     return x * y
 
-@register("divide", "Division", 2)
+@REGISTRY.register("divide", "Division", 2)
 def divide(x, y):
     """Return quotient of x and y. x, y must satisfy various criteria (see validate_divide)."""
     x, y = validate_divide(x, y)
 
     return x / y
 
-@register("int_divide", "Integer division", 2)
+@REGISTRY.register("int_divide", "Integer division", 2)
 def int_divide(x, y):
     """Return floor of quotient of x and y. x, y must satisfy various criteria (see validate_divide)."""
     x, y = validate_divide(x, y)
 
     return int(x / y)
 
-@register("power", "Exponentiation", 2)
+@REGISTRY.register("power", "Exponentiation", 2)
 def power(x, y):
     """Return y-th power of x. x, y must satisfy various criteria (see validate_power)."""
     x, y = validate_power(x, y)
 
     return x ** y
     
-@register("modulus", "Remainder", 2)
+@REGISTRY.register("modulus", "Remainder", 2)
 def modulus(x, y):
     """Return remainder of x / y. x, y must satisfy various criteria (see validate_divide)."""
     x, y = validate_divide(x, y)
