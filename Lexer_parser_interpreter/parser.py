@@ -85,7 +85,7 @@ class Parser:
                 if self.angleUnit == 'degree':
                     toBePassed.value = REGISTRY.execute("rad_to_deg", REGISTRY.execute("arcsine", toBePassed.value))
                 elif self.angleUnit == 'radian':
-                    toBePassed = REGISTRY.execute("arcsine", toBePassed.value)
+                    toBePassed.value = REGISTRY.execute("arcsine", toBePassed.value)
                 
             return toBePassed
         return leftToken   
