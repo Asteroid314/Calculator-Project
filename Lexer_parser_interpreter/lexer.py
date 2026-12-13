@@ -30,7 +30,12 @@ class Lexer:
         else:
             originalChar = self.char
             self.IncrementCharacter() #causes an incrementation so that the new character is the current
-            return Token(ARITHMETIC_OPERATORS[originalChar], originalChar)
+            if originalChar == '/' and self.char == '/': #int division
+                tmp = self.char
+                self.IncrementCharacter()
+                return Token(ARITHMETIC_OPERATORS[originalChar + tmp], '//')
+            else:
+                return Token(ARITHMETIC_OPERATORS[originalChar], originalChar)
             
     def InterpretBrackets(self) -> Token:
         originalChar = self.char
@@ -66,7 +71,6 @@ class Lexer:
         floating = False
         result = ''
         negative = False
-
         while self.char == '-': #effectively just handles grouped negatives e.g 4--4
             negative = not negative
             self.IncrementCharacter()

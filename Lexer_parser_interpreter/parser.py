@@ -108,7 +108,7 @@ class Parser:
     def MulDiv(self):
         leftToken = self.Power()
 
-        while self.token.type == 'MUL' or self.token.type == 'DIV' or self.token.type == 'MOD':
+        while self.token.type == 'MUL' or self.token.type == 'DIV' or self.token.type == 'MOD' or self.token.type == 'DIVINT':
             currentToken = self.token
 
             if currentToken.type == 'MUL':
@@ -122,6 +122,10 @@ class Parser:
             elif currentToken.type == 'MOD':
                 self.EatToken('MOD')
                 leftToken.value = REGISTRY.execute("modulus", leftToken.value, self.Power().value)
+                
+            elif currentToken.type == 'DIVINT':
+                self.EatToken('DIVINT')
+                leftToken.value = REGISTRY.execute("int_divide", leftToken.value, self.Power().value)
 
         return leftToken
 

@@ -27,5 +27,4 @@ def RunTerminal(message, shouldReturn):
             parsedResult = myParser.AddSub()
             if shouldReturn:
                 return parsedResult
-            
             print(parsedResult.value)
