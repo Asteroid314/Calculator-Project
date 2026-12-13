@@ -1,5 +1,5 @@
 from .validation import *
-from .registry import register
+from .registry import REGISTRY
 from .constants import *
 from .roots import _sqrt, _split
 
@@ -35,19 +35,19 @@ def _cordic_cos_sin(z):
         x, y, z = x - d * y * t, y + d * x * t, z - d * CORDIC_ARCTANS[i]
     return _clean(x), _clean(y)
 
-@register("sine", "Sine", 1)
+@REGISTRY.register("sine", "Sine", 1)
 def sine(x):
     """Return sine of angle x (radians). x must be real."""
     x = check_real(x, "x")
     return _cordic_cos_sin(x)[1]
 
-@register("cosine", "Cosine", 1)
+@REGISTRY.register("cosine", "Cosine", 1)
 def cosine(x):
     """Return cosine of angle x (radians). x must be real."""
     x = check_real(x, "x")
     return _cordic_cos_sin(x)[0]
 
-@register("tangent", "Tangent", 1)
+@REGISTRY.register("tangent", "Tangent", 1)
 def tangent(x):
     """Return tangent of angle x (radians). x must be real and not an odd multiple of pi/2."""
     x = check_real(x, "x")
@@ -83,7 +83,7 @@ def _arcsine(x):
 
     return -result if negative else result
 
-@register("arcsine", "Arcsine", 1)
+@REGISTRY.register("arcsine", "Arcsine", 1)
 def arcsine(x):
     """Return arcsine (radians) of x. x must be real and -1 <= x <= 1."""
     x = check_real(x, "x")
