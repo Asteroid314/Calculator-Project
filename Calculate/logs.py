@@ -38,9 +38,17 @@ def _ln(x):
     half = (x ** H - 1.0) * HALF_OVER_H
     return _halley(x, half)
 
-@REGISTRY.register("log", "Logarithm function", 2)
-def log(base=10, argument=10):
-    if base == 10 and 0.0 < argument < INF:
-        return _ln(argument) / LN10
+@REGISTRY.register("log", "Logarithm function", arity=(1, 2))
+def log(*operands):
+    """Return logarithm of x to a base (default 10).
+    
+    log(x) is log base 10 of x; log(base, x) is log base `base` of x.
+    Requires x > 0, base > 0 and base != 1.
+    """
+    # Needs validation!!!!
+    if len(operands) == 1:
+        return _ln(operands[0]) / LN10
+    else:
+        base, argument = operands
     _check(argument, base)
     return _ln(argument) / _ln(base) #ts change of base
