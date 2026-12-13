@@ -2,7 +2,7 @@ from .registry import register
 from .validation import *
 
 class Complex:
-    def __init__(self, re, im):
+    def __init__(self, re: int | float, im: int | float):
         self.Re = re
         self.Im = im
 
@@ -13,31 +13,31 @@ class Complex:
         return f"{self.Re} + {self.Im}i"
 
 @register("complex_conjugate")
-def complex_conjugate(x):
+def complex_conjugate(x: Complex) -> Complex:
     # Need to validate x is of type Complex.
     result = Complex(x.Re, -x.Im)
     return result
 
 @register("complex_add")
-def complex_add(x, y):
+def complex_add(x: Complex, y: Complex) -> Complex:
     # Need to check x and y are of type Complex.
     result = Complex(x.Re + y.Re, x.Im + y.Im)
     return result
 
 @register("complex_subtract")
-def complex_subtract(x, y):
+def complex_subtract(x: Complex, y: Complex) -> Complex:
     # Need validation.
     result = Complex(x.Re - y.Re, x.Im - y.Im)
     return result
 
 @register("complex_multiply")
-def complex_multiply(x, y):
+def complex_multiply(x: Complex, y: Complex) -> Complex:
     # Need validation.
     result = Complex(x.Re * y.Re - x.Im * y.Im, x.Re * y.Im + x.Im * y.Re)
     return result
 
 @register("complex_divide")
-def complex_divide(x, y):
+def complex_divide(x: Complex, y: Complex) -> Complex:
     # Need validation.
     result = Complex((x.Re * y.Re + x.Im * y.Im) / (y.Re ** 2 + y.Im ** 2), 
                      (x.Re * y.Re - x.Im * y.Im) / (y.Re ** 2 + y.Im ** 2))
