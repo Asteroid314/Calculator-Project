@@ -3,6 +3,7 @@ from Graphing import grapher
 
 def RunTerminal(message, shouldReturn):
     angleUnit = 'degree' #defaults to this
+    mode = 'normal'
     myLexer = lexer.Lexer()
     myParser = parser.Parser()
 
@@ -17,7 +18,7 @@ def RunTerminal(message, shouldReturn):
             elif menuInput == 'G': #the user has entered graphing mode
                 grapher.create_y_vals()
             elif menuInput == 'S':
-                angleUnit, mode = settings.DisplaySettingsMenu('degree', 'normal')
+                angleUnit, mode = settings.DisplaySettingsMenu(angleUnit, mode)
                 
         else:
             myLexer.ResetInitialise(uinput, 0)
