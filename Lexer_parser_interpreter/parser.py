@@ -1,6 +1,6 @@
 from .errors import *
 from .lexer import *
-from Calculate.registry import execute
+from Calculate.registry import REGISTRY
 
 class Parser:
     def __init__(self):
@@ -72,20 +72,20 @@ class Parser:
             toBePassed = self.Factor() #as there will be a bracketed expression in it
             
             if leftToken.value == 'SIN':
-                toBePassed.value = execute("sine", execute("deg_to_rad", toBePassed.value))
+                toBePassed.value = REGISTRY.execute("sine", REGISTRY.execute("deg_to_rad", toBePassed.value))
             elif leftToken.value == 'COS':
-                toBePassed.value = execute("cosine", execute("deg_to_rad", toBePassed.value))
+                toBePassed.value = REGISTRY.execute("cosine", REGISTRY.execute("deg_to_rad", toBePassed.value))
             elif leftToken.value == 'TAN':
-                toBePassed.value = execute("tangent", execute("deg_to_rad", toBePassed.value))
+                toBePassed.value = REGISTRY.execute("tangent", REGISTRY.execute("deg_to_rad", toBePassed.value))
             elif leftToken.value == 'SQRT':
-                toBePassed.value = execute("sqrt", toBePassed.value)
+                toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
             elif leftToken.value == 'CBRT':
-                toBePassed.value = execute("cbrt", toBePassed.value)
+                toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
             elif leftToken.value == 'ARCSINE':
                 if self.angleUnit == 'degree':
-                    toBePassed.value = execute("rad_to_deg", execute("arcsine", toBePassed.value))
+                    toBePassed.value = REGISTRY.execute("rad_to_deg", REGISTRY.execute("arcsine", toBePassed.value))
                 elif self.angleUnit == 'radian':
-                    toBePassed = execute("arcsine", toBePassed.value)
+                    toBePassed = REGISTRY.execute("arcsine", toBePassed.value)
                 
             return toBePassed
         return leftToken   
@@ -94,14 +94,14 @@ class Parser:
         leftToken = self.FunctionsParsing()
         
         if self.token.type == 'FACT' and leftToken.type == 'INT':
-            leftToken.value = execute("factorial", leftToken.value)
+            leftToken.value = REGISTRY.execute("factorial", leftToken.value)
             self.EatToken('FACT')
 
 
         if self.token.type == 'POWER':
             self.EatToken('POWER')
 
-            leftToken.value = execute("power", leftToken.value, self.Power().value)
+            leftToken.value = REGISTRY.execute("power", leftToken.value, self.Power().value)
             
         return leftToken
 
@@ -113,15 +113,15 @@ class Parser:
 
             if currentToken.type == 'MUL':
                 self.EatToken('MUL')
-                leftToken.value = execute("multiply", leftToken.value, self.Power().value)
+                leftToken.value = REGISTRY.execute("multiply", leftToken.value, self.Power().value)
 
             elif currentToken.type == 'DIV':
                 self.EatToken('DIV')
-                leftToken.value = execute("divide", leftToken.value, self.Power().value)
+                leftToken.value = REGISTRY.execute("divide", leftToken.value, self.Power().value)
                 
             elif currentToken.type == 'MOD':
                 self.EatToken('MOD')
-                leftToken.value = execute("modulus", leftToken.value, self.Power().value)
+                leftToken.value = REGISTRY.execute("modulus", leftToken.value, self.Power().value)
 
         return leftToken
 
@@ -133,11 +133,11 @@ class Parser:
 
             if currentToken.type == 'PLUS':
                 self.EatToken('PLUS')
-                leftToken.value = execute("add", leftToken.value, self.MulDiv().value)
+                leftToken.value = REGISTRY.execute("add", leftToken.value, self.MulDiv().value)
 
             elif currentToken.type == 'MINUS':
                 self.EatToken('MINUS')
-                leftToken.value = execute("subtract", leftToken.value, self.MulDiv().value)
+                leftToken.value = REGISTRY.execute("subtract", leftToken.value, self.MulDiv().value)
 
         return leftToken
 
