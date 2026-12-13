@@ -35,6 +35,7 @@ class Parser:
             
         elif curr_token.type == 'VAR':
             self.EatToken('VAR')
+            
         
         elif (curr_token.type == 'NEGATE' or curr_token.type == 'LPAREN'): #one of two possibilities, -() or ()
             negative = False
@@ -44,13 +45,29 @@ class Parser:
                 self.EatToken('NEGATE')
                 
             if self.token.type == 'LPAREN':
+                multiArguments = False
+                
                 self.EatToken('LPAREN')
                 result = self.AddSub()
                 if negative:
                     result.value = 0 - result.value #negating the value
-
-                self.EatToken('RPAREN')
-                return result
+                
+                complexT = ComplexToken()
+                complexT.PushArgumentToStack(result)
+                
+                while self.token.type == 'COMMA':
+                    multiArguments = True
+                    
+                    self.EatToken('COMMA')
+                    result = self.AddSub()
+                    complexT.PushArgumentToStack(result)
+                    
+                if self.token.type == 'RPAREN':
+                    self.EatToken('RPAREN')
+                    if not multiArguments:
+                        return result
+                    else:
+                        return complexT
             
             elif self.token.type == 'FUNCTION':
                 self.EatToken('FUNCTION')
@@ -71,22 +88,28 @@ class Parser:
                 raise InvalidExpressionError("There are no brackets after the function!")
             toBePassed = self.Factor() #as there will be a bracketed expression in it
             
-            if leftToken.value == 'SIN':
-                toBePassed.value = REGISTRY.execute("sine", REGISTRY.execute("deg_to_rad", toBePassed.value))
-            elif leftToken.value == 'COS':
-                toBePassed.value = REGISTRY.execute("cosine", REGISTRY.execute("deg_to_rad", toBePassed.value))
-            elif leftToken.value == 'TAN':
-                toBePassed.value = REGISTRY.execute("tangent", REGISTRY.execute("deg_to_rad", toBePassed.value))
-            elif leftToken.value == 'SQRT':
-                toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
-            elif leftToken.value == 'CBRT':
-                toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
-            elif leftToken.value == 'ARCSINE':
-                if self.angleUnit == 'degree':
-                    toBePassed.value = REGISTRY.execute("rad_to_deg", REGISTRY.execute("arcsine", toBePassed.value))
-                elif self.angleUnit == 'radian':
-                    toBePassed.value = REGISTRY.execute("arcsine", toBePassed.value)
-                
+            if isinstance(toBePassed, Token):
+                if leftToken.value == 'SIN':
+                    toBePassed.value = REGISTRY.execute("sine", REGISTRY.execute("deg_to_rad", toBePassed.value))
+                elif leftToken.value == 'COS':
+                    toBePassed.value = REGISTRY.execute("cosine", REGISTRY.execute("deg_to_rad", toBePassed.value))
+                elif leftToken.value == 'TAN':
+                    toBePassed.value = REGISTRY.execute("tangent", REGISTRY.execute("deg_to_rad", toBePassed.value))
+                elif leftToken.value == 'ARCSINE':
+                    if self.angleUnit == 'degree':
+                        toBePassed.value = REGISTRY.execute("rad_to_deg", REGISTRY.execute("arcsine", toBePassed.value))
+                    elif self.angleUnit == 'radian':
+                        toBePassed.value = REGISTRY.execute("arcsine", toBePassed.value)
+                elif leftToken.value == 'SQRT':
+                    toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
+                elif leftToken.value == 'CBRT':
+                    toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
+            elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
+                if leftToken.value == 'LOG':
+                    if toBePassed.ReturnArrayLen() == 2: #correct for log
+                        firstArg, secondArg = toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)
+                        toBePassed.value = REGISTRY.execute("log", firstArg.value, secondArg.value)
+
             return toBePassed
         return leftToken   
 

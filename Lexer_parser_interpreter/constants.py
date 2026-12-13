@@ -1,4 +1,4 @@
-ARITHMETIC_OPERATORS = {'+' : 'PLUS', '-' : 'MINUS', '*' : 'MUL', '/' : 'DIV', '^' : 'POWER', '!' : 'FACT', '%' : 'MOD', '//' : 'DIVINT'}
+ARITHMETIC_OPERATORS = {'+' : 'PLUS', '-' : 'MINUS', '*' : 'MUL', '/' : 'DIV', '^' : 'POWER', '!' : 'FACT', '%' : 'MOD', '//' : 'DIVINT', ',' : 'COMMA'}
 FUNCTIONS_DICT = {'sin' : 'SIN', 'cos' : 'COS', 'tan' : 'TAN', 'sqrt' : 'SQRT', 'cbrt' : 'CBRT', 'arcsine' : 'ARCSINE', 'C' : 'CHOOSE', 'P' : 'PERM', 'log' : 'LOG'}
 
 INTEGERS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']

@@ -5,6 +5,24 @@ class Token:
 
     def getValue(self):
         return self.value
+    
+class ComplexToken: #a token which has a list of arguments comma seperated
+    def __init__(self, type=None, value=None): #value is set afterwards
+        self.type = type
+        self.valueArray = []
+        
+    def PushArgumentToStack(self, argument):
+        self.valueArray.append(argument)
+        return self.valueArray
+    
+    def AccessIndex(self, index):
+        if 0 > index >= len(self.valueArray):
+            return ValueError("The index that you typed in is not a valid one and was out of range.")
+        else:
+            return self.valueArray[index]
+        
+    def ReturnArrayLen(self):
+        return len(self.valueArray)
 
 class Variable:
     def __init__(self, character, value=0): #variable values default to 0, just like in a normal calculator

@@ -1,4 +1,5 @@
 from .constants import *
+from .registry import REGISTRY
 
 def _check(argument, base):
     # check to ensure argument is positive (not including 0) and finite and is a number, and also checks if the base is not 1 and is also + and finite
@@ -37,7 +38,8 @@ def _ln(x):
     half = (x ** H - 1.0) * HALF_OVER_H
     return _halley(x, half)
 
-def log(argument, base=10):
+@REGISTRY.register("log", "Logarithm function", 2)
+def log(base=10, argument=10):
     if base == 10 and 0.0 < argument < INF:
         return _ln(argument) / LN10
     _check(argument, base)
