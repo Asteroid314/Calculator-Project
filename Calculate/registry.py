@@ -1,7 +1,7 @@
 OPERATIONS = {}
 
 class Operation:
-    def __init__(self, function, description="", arity=None):
+    def __init__(self, function:str, description:str="", arity:int=None):
         self.function = function
         self.description = description
         self.arity = arity
@@ -14,7 +14,7 @@ class Operation:
 
         return self.function(*operands)
 
-def register(name, description="", arity=None):
+def register(name:str, description:str="", arity:int=None):
     def decorator(func):
         if name in OPERATIONS:
             raise ValueError(f"Operation '{name}' already registered")
