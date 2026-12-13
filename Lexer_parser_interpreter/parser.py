@@ -24,6 +24,8 @@ class Parser:
         
     def Factor(self):
         curr_token = self.token
+        negative = False
+        
         if curr_token.type == 'INT':
             self.EatToken('INT')
                 
@@ -36,51 +38,48 @@ class Parser:
         elif curr_token.type == 'VAR':
             self.EatToken('VAR')
             
-        
-        elif (curr_token.type == 'NEGATE' or curr_token.type == 'LPAREN'): #one of two possibilities, -() or ()
-            negative = False
+        elif curr_token.type == 'NEGATE':
+            self.EatToken("NEGATE")
             
-            if curr_token.type == 'NEGATE':
-                negative = True
-                self.EatToken('NEGATE')
-                
-            if self.token.type == 'LPAREN':
-                multiArguments = False
-                
-                self.EatToken('LPAREN')
-                result = self.AddSub()
-                if negative:
-                    result.value = 0 - result.value #negating the value
-                
-                complexT = ComplexToken()
-                complexT.PushArgumentToStack(result)
-                
-                while self.token.type == 'COMMA':
-                    multiArguments = True
-                    
-                    self.EatToken('COMMA')
-                    result = self.AddSub()
-                    complexT.PushArgumentToStack(result)
-                    
-                if self.token.type == 'RPAREN':
-                    self.EatToken('RPAREN')
-                    if not multiArguments:
-                        return result
-                    else:
-                        return complexT
-            
-            elif self.token.type == 'FUNCTION':
-                self.EatToken('FUNCTION')
-                
-            else:
-                raise InvalidExpressionError("The expression is valid at index: ", self.idx)
-        else:
+        elif curr_token.type != 'LPAREN':
             raise InvalidExpressionError("The expression is invalid at index: ", self.idx)
         
+        if (self.token.type == 'LPAREN' and curr_token.type == 'NEGATE' or curr_token.type == 'LPAREN'): #one of two possibilities, -() or ()
+            if curr_token.type == 'NEGATE':
+                negative = True
+            multiArguments = False
+                
+            self.EatToken('LPAREN')
+            
+            result = self.AddSub()
+            if negative:
+                result.value = 0 - result.value #negating the value
+            
+            complexT = ComplexToken()
+            complexT.PushArgumentToStack(result)
+            
+            while self.token.type == 'COMMA':
+                multiArguments = True
+                
+                self.EatToken('COMMA')
+                result = self.AddSub()
+                complexT.PushArgumentToStack(result)
+                
+            if self.token.type == 'RPAREN':
+                self.EatToken('RPAREN')
+                if not multiArguments:
+                    return result
+                else:
+                    return complexT 
         return curr_token
     
     def FunctionsParsing(self):
+        negative = False
         leftToken = self.Factor()
+        
+        if leftToken.type == 'NEGATE' and self.token.type == 'FUNCTION': #we are checking for a negate token before a function, which just negates the output val
+            negative = True
+            leftToken = self.Factor()
         
         if leftToken.type == 'FUNCTION':
             
@@ -111,8 +110,10 @@ class Parser:
                     if toBePassed.ReturnArrayLen() == 2: #correct for log
                         firstArg, secondArg = toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)
                         toBePassed.value = REGISTRY.execute("log", firstArg.value, secondArg.value)
-
+            if negative:
+                toBePassed.value = 0 - toBePassed.value
             return toBePassed
+        
         return leftToken   
 
     def Power(self):

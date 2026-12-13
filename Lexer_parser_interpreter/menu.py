@@ -23,6 +23,7 @@ def RunTerminal(message, shouldReturn):
         else:
             myLexer.ResetInitialise(uinput, 0)
             lexedTokens = myLexer.ParseText()
+            #for token in lexedTokens: print(token.type, token.value)
             myParser.ResetParser(lexedTokens, angleUnit)
             parsedResult = myParser.AddSub()
             if shouldReturn:
