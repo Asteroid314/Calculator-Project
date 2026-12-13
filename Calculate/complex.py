@@ -6,6 +6,12 @@ class Complex:
         self.Re = re
         self.Im = im
 
+    def display_value(self) -> str:
+        """Return the value of the number as a string in the form
+        a + bi, a = real part, b = imaginary part, for display 
+        purposes."""
+        return f"{self.Re} + {self.Im}i"
+
 @register("complex_conjugate")
 def complex_conjugate(x):
     # Need to validate x is of type Complex.
