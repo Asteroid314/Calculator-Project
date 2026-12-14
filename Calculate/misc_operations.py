@@ -31,16 +31,15 @@ def absolute(x):
 @REGISTRY.register("generate_prime", "Generates the nth prime number", 1)
 def generate_next_prime(starter=2): #the starter argument means that you don't have to iterate over known primes again, just set your starter
     if isinstance(starter, int) and starter >= 2:
-        newStarter = starter
+        new_starter = starter
         prime = False
         while not prime:
             prime = True
-            for num in range(2, int(sqrt(newStarter))+1):
-                print(num)
-                if not newStarter % num:
+            for num in range(2, int(sqrt(new_starter))+1):
+                if not new_starter % num:
                     prime = False
-            if prime: return newStarter
-            else: newStarter += 1
+            if prime: return new_starter
+            else: new_starter += 1
     raise ValueError("Invalid starter")
         
 
@@ -62,7 +61,12 @@ def prime_factorisation(x): #returns a frequency dictionary of the prime factors
 
 @REGISTRY.register("lcm", "Lowest common multiple", (1, None))
 def lcm(*operands):
-    pass
+    hcf_val = hcf(*operands)
+    resultant_multiplication = operands[0]
+    for operand in operands[1:]:
+        resultant_multiplication *= operand
+    if hcf_val == 0: return 0
+    else: return resultant_multiplication // hcf_val #have not validated this, will later
 
 @REGISTRY.register("hcf", "Highest common factor", (1, None))
 def hcf(*operands):
@@ -80,5 +84,8 @@ def hcf(*operands):
                 else:
                     del zeroth_arr[prime]
         for factor, power in zeroth_arr.items():
-            resultant_value += factor ** power
+            if resultant_value == 0:
+                resultant_value = factor ** power
+            else:
+                resultant_value = resultant_value * (factor ** power)
     return resultant_value
