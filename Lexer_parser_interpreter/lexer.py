@@ -26,7 +26,7 @@ class Lexer:
 
     def InterpretOperation(self) -> Token: #encodes an operation based on its type
         if self.char not in ARITHMETIC_OPERATORS:
-            raise MissingTokenError("This character is not in the available syntax") #should not occur
+            raise InvalidExpressionError("This character is not in the available syntax") #should not occur
         else:
             originalChar = self.char
             self.IncrementCharacter() #causes an incrementation so that the new character is the current
@@ -103,7 +103,7 @@ class Lexer:
         else:
             return Token('WHITELIST', -1) #essentially a useless token. Should be discarded
         
-        raise MissingTokenError("The expression has been inputted in a malformed way.")
+        raise InvalidExpressionError("The expression has been inputted in a malformed way.")
         
     def InterpretVariable(self):
         currChar = self.char
