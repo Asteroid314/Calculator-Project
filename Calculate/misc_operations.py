@@ -89,3 +89,7 @@ def hcf(*operands):
             else:
                 resultant_value = resultant_value * (factor ** power)
     return resultant_value
+
+def gen_random_num(seed, multiplier, increment): #note that multiplier, seed and increment are all arbritary so when running you can put anything they are params for versatility
+    #will use the Permuted congruential generator PRNG
+    pass
