@@ -1,5 +1,12 @@
-from Calculate.roots import _sqrt
+from Calculate.roots import _sqrt, _decompose, _scale2, _two_prod
 from Calculate.constants import INF
+
+class _AllReals:
+    __slots__ = ()
+    def __repr__(self):
+        return "ALL_REALS"
+
+ALL_REALS = _AllReals()
 
 class Polynomial:
     def __init__(self, deg, coeff=None):
@@ -11,7 +18,7 @@ class Polynomial:
 
     def solve(self):
         solver = PolynomialSolver(self.degree, self.coefficients)
-        return solver.solve()
+        return solver.solve_main()
 
     def display(self):
         output = f"{self.coefficients[0]}"        
@@ -69,6 +76,7 @@ class PolynomialSolver:
 
     def solve_main(self):
         match self.degree:
+            case 0: return self.solve_constant()
             case 1: return self.solve_linear()
             case 2: return self.solve_quadratic()
             case 3: return self.solve_cubic()
@@ -80,21 +88,33 @@ class PolynomialSolver:
                 f" has not yet been implemented."
             )
 
+    def solve_constant(self):
+        if self.coefficients[0] == 0:
+            return ALL_REALS
+        else:
+            return []
+    
     def solve_linear(self):
-        return [- self.coefficients[1] / self.coefficients[0]]
+        c0, c1 = self.coefficients[0], self.coefficients[1]
+        return [-c0 / c1]
 
     def solve_quadratic(self):
-        c, b, a = self.coefficients[0], self.coefficients[1], self.coefficients[2]
-        discriminant = b ** 2 - 4 * a * c
-        if discriminant < 0:
-            return [None, None]
-        elif discriminant == 0:
-            result = - b / (2 * a)
-            return [result, result]
-        else:
-            result0 = (- b + _sqrt(discriminant)) / (2 * a)
-            result1 = (- b - _sqrt(discriminant)) / (2 * a)
-            return [result0, result1]
+        c, b, a = (float(v) for v in self.coefficients[:3])
+        k = _decompose(max(abs(a), abs(b), abs(c)))[1]
+        a, b, c = _scale2(a, -k), _scale2(b, -k), _scale2(c, -k)
+
+        p1, e1 = _two_prod(b, b)
+        p2, e2 = _two_prod(4.0 * a, c)
+        d = (p1 - p2) + (e1 - e2)
+        if d < 0.0:
+            return [] # No real roots
+        if d == 0.0:
+            r = -b / (2.0 * a)
+            return [r, r] # Repeated root
+        s = _sqrt(d)
+        q = -0.5 * (b + s) if b >= 0.0 else -0.5 * (b - s)
+        x1, x2 = q / a, c / q
+        return [x1, x2] if x1 <= x2 else [x2, x1]
 
     def solve_cubic(self):
         pass
