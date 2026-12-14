@@ -110,6 +110,9 @@ class Parser:
                     if toBePassed.ReturnArrayLen() == 2: #correct for log
                         firstArg, secondArg = toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)
                         toBePassed = Token("FLT", REGISTRY.execute("log", firstArg.value, secondArg.value))
+                elif leftToken.value == 'HCF':
+                    toBePassed = Token("FLT", REGISTRY.execute("hcf", *toBePassed.getValueArray()))
+                    
             if negative:
                 toBePassed.value = 0 - toBePassed.value
             return toBePassed
