@@ -75,16 +75,19 @@ def hcf(*operands):
     else:
         #first create an array of all the operand dictionaries
         arr = [prime_factorisation(operand) for operand in operands]
-        resultant_value = 0
+        resultant_value = 1
         zeroth_arr : dict = arr[0].copy()
+        if len(zeroth_arr) == 0:
+            return 0
         for factors in arr[1:]: #use the 0th one to compare
+            if len(factors) == 0: return 0
             for prime in list(zeroth_arr.keys()):
                 if prime in factors:
                     zeroth_arr[prime] = min(zeroth_arr[prime], factors[prime])
                 else:
                     del zeroth_arr[prime]
         for factor, power in zeroth_arr.items():
-            if resultant_value == 0:
+            if resultant_value == 0 or resultant_value == 1:
                 resultant_value = factor ** power
             else:
                 resultant_value = resultant_value * (factor ** power)
