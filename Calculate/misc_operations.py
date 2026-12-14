@@ -48,6 +48,7 @@ def generate_next_prime(starter=2): #the starter argument means that you don't h
 def prime_factorisation(x): #returns a frequency dictionary of the prime factors. The output can be changed later
     factorisation_dict = {}
     next_prime_generated = generate_next_prime()
+    if x == 1: return {1 : 1} #for the case of it being 1 to stop it being the same as if it were 0.
     while next_prime_generated <= x:
         if not x % next_prime_generated: #meaning it is divisible
             if next_prime_generated not in factorisation_dict:

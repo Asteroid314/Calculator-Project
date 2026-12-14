@@ -111,7 +111,7 @@ class Parser:
                         firstArg, secondArg = toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)
                         toBePassed = Token("FLT", REGISTRY.execute("log", firstArg.value, secondArg.value))
                 elif leftToken.value == 'HCF':
-                    toBePassed = Token("FLT", REGISTRY.execute("hcf", *toBePassed.getValueArray()))
+                    toBePassed = Token("FLT", REGISTRY.execute("hcf", *[v.value for v in toBePassed.getValueArray()]))
                     
             if negative:
                 toBePassed.value = 0 - toBePassed.value
