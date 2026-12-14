@@ -30,15 +30,17 @@ def absolute(x):
 
 @REGISTRY.register("generate_prime", "Generates the nth prime number", 1)
 def generate_next_prime(starter=2): #the starter argument means that you don't have to iterate over known primes again, just set your starter
-    if isinstance(starter, int) and starter > 2:
+    if isinstance(starter, int) and starter >= 2:
         newStarter = starter
         prime = False
         while not prime:
             prime = True
-            for num in range(newStarter, int(sqrt(newStarter))+1):
-                if newStarter % num:
+            for num in range(2, int(sqrt(newStarter))+1):
+                print(num)
+                if not newStarter % num:
                     prime = False
             if prime: return newStarter
+            else: newStarter += 1
     raise ValueError("Invalid starter")
         
 
@@ -46,8 +48,8 @@ def generate_next_prime(starter=2): #the starter argument means that you don't h
 def prime_factorisation(x): #returns a frequency dictionary of the prime factors. The output can be changed later
     factorisation_dict = {}
     next_prime_generated = generate_next_prime()
-    while next_prime_generated < x:
-        if x % next_prime_generated: #meaning it is divisible
+    while next_prime_generated <= x:
+        if not x % next_prime_generated: #meaning it is divisible
             if next_prime_generated not in factorisation_dict:
                 factorisation_dict[next_prime_generated] = 0
             x = x / next_prime_generated
