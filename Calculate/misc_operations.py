@@ -43,8 +43,19 @@ def generate_next_prime(starter=2): #the starter argument means that you don't h
         
 
 @REGISTRY.register("prime_factorisation", "Prime factorisation", 1)
-def prime_factorisation(x):
-    pass
+def prime_factorisation(x): #returns a frequency dictionary of the prime factors. The output can be changed later
+    factorisation_dict = {}
+    next_prime_generated = generate_next_prime()
+    while next_prime_generated < x:
+        if x % next_prime_generated: #meaning it is divisible
+            if next_prime_generated not in factorisation_dict:
+                factorisation_dict[next_prime_generated] = 0
+            x = x / next_prime_generated
+            factorisation_dict[next_prime_generated] += 1
+        else:
+            starter = next_prime_generated + 1
+            next_prime_generated = generate_next_prime(starter)
+    return factorisation_dict
 
 @REGISTRY.register("lcm", "Lowest common multiple", (1, None))
 def lcm(*operands):
