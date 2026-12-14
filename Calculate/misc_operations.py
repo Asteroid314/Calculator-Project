@@ -65,4 +65,19 @@ def lcm(*operands):
 
 @REGISTRY.register("hcf", "Highest common factor", (1, None))
 def hcf(*operands):
-    pass
+    if len(operands) == 1:
+        return operands[0] #the highest common factor of something is itself
+    else:
+        #first create an array of all the operand dictionaries
+        arr = [prime_factorisation(operand) for operand in operands]
+        resultant_value = 0
+        zeroth_arr : dict = arr[0].copy()
+        for factors in arr[1:]: #use the 0th one to compare
+            for prime in list(zeroth_arr.keys()):
+                if prime in factors:
+                    zeroth_arr[prime] = min(zeroth_arr[prime], factors[prime])
+                else:
+                    del zeroth_arr[prime]
+        for factor, power in zeroth_arr.items():
+            resultant_value += factor ** power
+    return resultant_value
