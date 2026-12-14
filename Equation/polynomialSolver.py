@@ -1,7 +1,5 @@
 from Calculate.roots import _sqrt
-
-class PolynomialError(ValueError):
-    """The input polynomial equation is invalid."""
+from Calculate.constants import INF
 
 class Polynomial:
     def __init__(self, deg, coeff=None):
@@ -22,9 +20,47 @@ class Polynomial:
         return output
 
     def validate(self):
-        # Need to complete this
-        pass
-            
+        """Raise TypeError/ValueError unless polynomial is valid.
+        
+        Requires: coefficients is a non-empty list of finite real
+        numbers (constant term first); degree is an int with
+        0 <= degree <= 6 and len(coefficients) == degree + 1;
+        the leading coefficient is non-zero, except for the zero
+        polynomial which has degree 0. Returns None.
+        """
+        coefficients = self.coefficients
+        degree = self.degree
+
+        if not isinstance(coefficients, list):
+            raise TypeError("coefficients must be a list")
+        if len(coefficients) == 0:
+            raise ValueError("coefficients cannot be empty")
+
+        if isinstance(degree, bool) or not isinstance(degree, int):
+            raise TypeError("degree must be an integer")
+        if degree < 0:
+            raise ValueError("degree cannot be negative")
+        if degree > 6:
+            raise ValueError("degree cannot exceed 6")
+        if len(coefficients) != degree + 1:
+            raise ValueError(
+                f"degree {degree} needs {degree + 1} coefficients, "
+                f"got {len(coefficients)}"
+            )
+
+        for i, c in enumerate(coefficients):
+            if isinstance(c, bool) or not isinstance(c, (int, float)):
+                raise TypeError(f"coefficient {i} must be a real number")
+            try:
+                f = float(c)
+            except OverflowError:
+                raise ValueError(f"coefficient {i} is too large") from None
+            if not -INF < f < INF:
+                raise ValueError(f"coefficient {i} must be finite")
+
+        if degree > 0 and coefficients [-1] == 0:
+            raise ValueError("leading coefficient cannot be zero")
+        
 
 class PolynomialSolver:
     def __init__(self, degree, coefficients):
