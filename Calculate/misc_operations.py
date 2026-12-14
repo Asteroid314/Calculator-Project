@@ -1,5 +1,6 @@
 from .registry import REGISTRY
 from .validation import *
+from .roots import *
 
 @REGISTRY.register("floor", "Floor", 1)
 def floor(x):
@@ -26,6 +27,20 @@ def absolute(x):
     if isinstance(x, int):
         return -x if x < 0 else x
     return x if x > 0.0 else 0.0 - x  # 0.0 - (-0.0) == +0.0, so -0.0 becomes +0.0
+
+@REGISTRY.register("generate_prime", "Generates the nth prime number", 1)
+def generate_next_prime(starter=2): #the starter argument means that you don't have to iterate over known primes again, just set your starter
+    if isinstance(starter, int) and starter > 2:
+        newStarter = starter
+        prime = False
+        while not prime:
+            prime = True
+            for num in range(newStarter, int(sqrt(newStarter))+1):
+                if newStarter % num:
+                    prime = False
+            if prime: return newStarter
+    raise ValueError("Invalid starter")
+        
 
 @REGISTRY.register("prime_factorisation", "Prime factorisation", 1)
 def prime_factorisation(x):
