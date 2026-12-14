@@ -16,7 +16,7 @@ def RunTerminal(message, shouldReturn):
             if menuInput == 'C':
                 continue
             elif menuInput == 'G': #the user has entered graphing mode
-                grapher.create_y_vals()
+                grapher.create_y_vals(angleUnit)
             elif menuInput == 'S':
                 angleUnit, mode = settings.DisplaySettingsMenu(angleUnit, mode)
                 
