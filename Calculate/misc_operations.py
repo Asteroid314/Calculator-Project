@@ -26,3 +26,15 @@ def absolute(x):
     if isinstance(x, int):
         return -x if x < 0 else x
     return x if x > 0.0 else 0.0 - x  # 0.0 - (-0.0) == +0.0, so -0.0 becomes +0.0
+
+@REGISTRY.register("prime_factorisation", "Prime factorisation", 1)
+def prime_factorisation(x):
+    pass
+
+@REGISTRY.register("lcm", "Lowest common multiple", (1, None))
+def lcm(*operands):
+    pass
+
+@REGISTRY.register("hcf", "Highest common factor", (1, None))
+def hcf(*operands):
+    pass
