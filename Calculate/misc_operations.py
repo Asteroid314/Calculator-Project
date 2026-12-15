@@ -97,16 +97,16 @@ def hcf(*operands):
 def create_generation_object(seed=None, multiplier=12345, increment=676): #note that multiplier, seed and increment are all arbritary so when running you can put anything they are params for versatility
     #will use the Linear congruential generator PRNG
     if not seed:
-        with open('seed.txt', 'r') as SeedFile:
-            x = SeedFile.readlines()[0]
-    x = seed
+        with open('Calculate/seed.txt', 'r') as SeedFile:
+            x = int(SeedFile.readlines()[0])
+    else:
+        x = seed
     while True:
         x = (multiplier * x + increment)
-        with open('seed.txt', 'w') as SeedFile:
-            SeedFile.write(x%10**67)
+        with open('Calculate/seed.txt', 'w') as SeedFile:
+            SeedFile.write(str(x%10**67))
         yield x
 
 @REGISTRY.register("output_random", "Generates a pseudorandomnumber generator based on the seed", (1,2))
-def next_generation(range, seed=None):
-    generation_object = create_generation_object(seed)
+def next_generation(range, generation_object):
     return next(generation_object) % range
