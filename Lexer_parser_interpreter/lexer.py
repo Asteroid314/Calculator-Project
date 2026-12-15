@@ -113,7 +113,7 @@ class Lexer:
                 self.tokens.append(Token('MUL', '*'))
             
         self.IncrementCharacter()
-        return Variable(currChar, self.variableSetValue) #there is simply no point to check, as all variables have the same type anyways
+        return Token('VAR', None)
 
 
     def ParseText(self): #iterates over tokens and checks for incorrect syntaxing
@@ -126,7 +126,7 @@ class Lexer:
                 if self.idx >= len(self.expression):
                     break
 
-            if self.char in INTEGERS or (self.char == '-' and self.idx == 0) or (self.char == '-' and self.idx > 0 and (self.expression[self.idx - 1] not in INTEGERS) and self.expression[self.idx - 1] != ')' and self.expression[self.idx - 1] != '!'):
+            if self.char in INTEGERS or (self.char == '-' and self.idx == 0) or (self.char == '-' and self.idx > 0 and (self.expression[self.idx - 1] not in INTEGERS) and (self.expression[self.idx - 1] != ')') and (self.expression[self.idx - 1] != '!') and (self.expression[self.idx - 1] not in VARIABLES)):
                 resultantToken = self.InterpretNumber()
                 if resultantToken.type != 'WHITELIST':
                     self.tokens.append(resultantToken)
@@ -163,9 +163,8 @@ class Lexer:
         
         return self.tokens
 
-    def ResetInitialise(self, newExpr, newVariableSetVal): #resets the lexer so that a new line is not affected by a previous one
+    def ResetInitialise(self, newExpr): #resets the lexer so that a new line is not affected by a previous one
         self.expression = self.SetExpression(newExpr)
         self.idx = 0
         self.char = self.expression[self.idx]
         self.tokens = []
-        self.variableSetValue = newVariableSetVal

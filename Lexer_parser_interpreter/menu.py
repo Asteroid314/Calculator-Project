@@ -26,9 +26,9 @@ def RunTerminal(message, shouldReturn):
                 equationmenu.initialise(angleUnit, generation)
                 
         else:
-            myLexer.ResetInitialise(uinput, 0)
+            myLexer.ResetInitialise(uinput)
             lexedTokens = myLexer.ParseText()
-            myParser.ResetParser(lexedTokens, angleUnit, generation)
+            myParser.ResetParser(lexedTokens, angleUnit, generation, 0) #0 is default variable set value
             parsedResult = myParser.AddSub()
             if shouldReturn:
                 return parsedResult
