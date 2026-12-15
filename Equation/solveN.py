@@ -11,9 +11,9 @@ def solveN(expr, angleUnit, generator): #assumes that expr is two expressions se
             leftSideLexer = Lexer()
             rightSideLexer = Lexer()
             parser = Parser()
-            for variableValue in range(-1000000, 1000000): #from -1000 to 1000, 3dp
-                leftSideLexer.ResetInitialise(leftSide, variableValue/1000)
-                rightSideLexer.ResetInitialise(rightSide, variableValue/1000)
+            for variableValue in range(-100000, 100000): #from -1000 to 1000, 3dp
+                leftSideLexer.ResetInitialise(leftSide, variableValue/100)
+                rightSideLexer.ResetInitialise(rightSide, variableValue/100)
                 leftSideTokens = leftSideLexer.ParseText()
                 rightSideTokens = rightSideLexer.ParseText()
                 
@@ -21,6 +21,6 @@ def solveN(expr, angleUnit, generator): #assumes that expr is two expressions se
                 left_res = parser.AddSub()
                 parser.ResetParser(rightSideTokens, angleUnit, generator)
                 right_res = parser.AddSub()
-                if left_res - right_res < 1e-12:
-                    results_arr.append(variableValue/1000)
+                if abs(left_res.value - right_res.value) < 1e-2:
+                    results_arr.append(variableValue/100)
     return results_arr

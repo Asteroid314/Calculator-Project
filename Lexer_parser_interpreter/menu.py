@@ -1,6 +1,7 @@
 from . import lexer, parser, settings
 from Graphing import grapher
 from Calculate import registry
+from Equation import equationmenu
 
 def RunTerminal(message, shouldReturn):
     angleUnit = 'degree' #defaults to this
@@ -14,13 +15,15 @@ def RunTerminal(message, shouldReturn):
     while True:
         uinput = input('> ')
         if uinput == 'M': #a menu call has been made, no point to even start lexing
-            menuInput = input("You have entered the menu, type C to start calculating again, type G to enter graphing mode or S for settings: ")
+            menuInput = input("You have entered the menu, type C to start calculating again, type G to enter graphing mode, S for settings, E for equation solvers: ")
             if menuInput == 'C':
                 continue
             elif menuInput == 'G': #the user has entered graphing mode
                 grapher.create_y_vals(angleUnit)
             elif menuInput == 'S':
                 angleUnit, mode = settings.DisplaySettingsMenu(angleUnit, mode)
+            elif menuInput == 'E':
+                equationmenu.initialise(angleUnit, generation)
                 
         else:
             myLexer.ResetInitialise(uinput, 0)
