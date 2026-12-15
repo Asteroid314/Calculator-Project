@@ -1,10 +1,5 @@
-from Calculate.roots import _sqrt, _decompose, _scale2, _two_prod
-
-def _two_sum(a, b):
-    """(s, err) with a + b == s + err exactly."""
-    s = a + b
-    bb = s - a
-    return s, (a - (s - bb)) + (b - bb)
+from Calculate.float_helpers import _two_prod, _two_sum, _decompose, _scale2
+from Calculate.roots import _sqrt
 
 def _cubic_dd(a, b, c, d, x):
     s, r = a, 0.0
