@@ -8,6 +8,7 @@ class Parser:
         self.tokensArray = None
         self.token = None
         self.angleUnit = 'degree'
+        self.randomGenerator = None
 
     def IncrementCharacter(self):
         self.idx += 1
@@ -92,7 +93,7 @@ class Parser:
                     toBePassed.value = REGISTRY.execute("sine", REGISTRY.execute("deg_to_rad", toBePassed.value))
                 elif leftToken.value == 'COS':
                     toBePassed.value = REGISTRY.execute("cosine", REGISTRY.execute("deg_to_rad", toBePassed.value))
-                elif leftToken.value == 'TAN':
+                elif leftToken.value ==  'TAN':
                     toBePassed.value = REGISTRY.execute("tangent", REGISTRY.execute("deg_to_rad", toBePassed.value))
                 elif leftToken.value == 'ARCSINE':
                     if self.angleUnit == 'degree':
@@ -105,7 +106,7 @@ class Parser:
                     toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
                 elif leftToken.value == 'LOG':
                     toBePassed.value = REGISTRY.execute("log", toBePassed.value)
-                elif leftToken == 'RANDOM': #random wihout setting the seed or anything
+                elif leftToken.value == 'RANDOM': #random wihout setting the seed, just a maximum value
                     toBePassed.value = REGISTRY.execute("random", toBePassed.value)
 
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
@@ -117,7 +118,7 @@ class Parser:
                 elif leftToken.value == 'LCM':
                     toBePassed = Token("FLT", REGISTRY.execute("lcm", *[v.value for v in toBePassed.getValueArray()]))
                 elif leftToken.value == 'RANDOM':
-                    toBePassed = Token("FLT", REGISTRY.execute("random", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1), toBePassed.AccessIndex(2), toBePassed.AccessIndex(3)))
+                    toBePassed = Token("FLT", REGISTRY.execute("output_random", REGISTRY.execute("new_generation", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1))))
                     
             if negative:
                 toBePassed.value = 0 - toBePassed.value
@@ -180,8 +181,9 @@ class Parser:
 
         return leftToken
 
-    def ResetParser(self, newTokensArray, newAngleUnit):
+    def ResetParser(self, newTokensArray, newAngleUnit, newRandomGenerator):
         self.idx = 0
         self.tokensArray : list = newTokensArray
         self.token : Token = self.tokensArray[self.idx]
         self.angleUnit : str = newAngleUnit
+        self.randomGenerator = ReadSeedFromFile()
