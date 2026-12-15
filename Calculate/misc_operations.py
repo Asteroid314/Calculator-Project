@@ -93,20 +93,15 @@ def hcf(*operands):
                 resultant_value = resultant_value * (factor ** power)
     return resultant_value
 
-@REGISTRY.register("new_generation", "Creates a new random number", (1, 4))
-def create_generation_object(seed=None, multiplier=12345, increment=676): #note that multiplier, seed and increment are all arbritary so when running you can put anything they are params for versatility
+@REGISTRY.register("new_generation", "Creates a new random number", 0)
+def create_generation_object(multiplier=1664525, increment=1013904223): #note that multiplier, seed and increment are all arbritary so when running you can put anything they are params for versatility
     #will use the Linear congruential generator PRNG
-    if not seed:
-        with open('Calculate/seed.txt', 'r') as SeedFile:
-            x = int(SeedFile.readlines()[0])
-    else:
-        x = seed
+    seed = id(object()) ^ id([]) ^ id({})
+
     while True:
-        x = (multiplier * x + increment)
-        with open('Calculate/seed.txt', 'w') as SeedFile:
-            SeedFile.write(str(x%10**67))
-        yield x
+        seed = (multiplier * seed + increment) % 2**256
+        yield seed
 
 @REGISTRY.register("output_random", "Generates a pseudorandomnumber generator based on the seed", (1,2))
 def next_generation(range, generation_object):
-    return next(generation_object) % range
+    return (next(generation_object) >> 2) % range

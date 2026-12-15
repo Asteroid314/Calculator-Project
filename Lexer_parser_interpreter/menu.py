@@ -1,10 +1,11 @@
 from . import lexer, parser, settings
 from Graphing import grapher
-from Calculate import misc_operations
+from Calculate import registry
 
 def RunTerminal(message, shouldReturn):
     angleUnit = 'degree' #defaults to this
     mode = 'normal'
+    generation = registry.REGISTRY.execute("new_generation")
     myLexer = lexer.Lexer()
     myParser = parser.Parser()
 
@@ -24,7 +25,7 @@ def RunTerminal(message, shouldReturn):
         else:
             myLexer.ResetInitialise(uinput, 0)
             lexedTokens = myLexer.ParseText()
-            myParser.ResetParser(lexedTokens, angleUnit)
+            myParser.ResetParser(lexedTokens, angleUnit, generation)
             parsedResult = myParser.AddSub()
             if shouldReturn:
                 return parsedResult

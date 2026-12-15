@@ -9,6 +9,7 @@ class Parser:
         self.token = None
         self.angleUnit = 'degree'
         self.randomGenerator = None
+        self.generator = None
 
     def IncrementCharacter(self):
         self.idx += 1
@@ -107,7 +108,7 @@ class Parser:
                 elif leftToken.value == 'LOG':
                     toBePassed.value = REGISTRY.execute("log", toBePassed.value)
                 elif leftToken.value == 'RANDOM': #random wihout setting the seed, just a maximum value
-                    toBePassed.value = REGISTRY.execute("output_random", toBePassed.value)
+                    toBePassed.value = REGISTRY.execute("output_random", toBePassed.value, self.generator)
 
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 if leftToken.value == 'LOG':
@@ -117,8 +118,6 @@ class Parser:
                     toBePassed = Token("FLT", REGISTRY.execute("hcf", *[v.value for v in toBePassed.getValueArray()]))
                 elif leftToken.value == 'LCM':
                     toBePassed = Token("FLT", REGISTRY.execute("lcm", *[v.value for v in toBePassed.getValueArray()]))
-                elif leftToken.value == 'RANDOM':
-                    toBePassed = Token("FLT", REGISTRY.execute("output_random", REGISTRY.execute("new_generation", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1))))
                     
             if negative:
                 toBePassed.value = 0 - toBePassed.value
@@ -181,8 +180,9 @@ class Parser:
 
         return leftToken
 
-    def ResetParser(self, newTokensArray, newAngleUnit):
+    def ResetParser(self, newTokensArray, newAngleUnit, generatorObject):
         self.idx = 0
         self.tokensArray : list = newTokensArray
         self.token : Token = self.tokensArray[self.idx]
         self.angleUnit : str = newAngleUnit
+        self.generator = generatorObject
