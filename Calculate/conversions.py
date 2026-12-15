@@ -42,3 +42,8 @@ def radians_to_degrees(x):
     """Convert radians to degrees. Overflow error if the result exceeds
     the float range."""
     return _multiply(_prepare(x), DEG_HI, DEG_LO)
+
+@REGISTRY.register("grad_to_rad", "Gradians to radians", 1)
+def gradians_to_radians(x):
+    """Convert gradians to radians."""
+    return _multiply(_prepare(x), GRAD_HI, GRAD_LO)
