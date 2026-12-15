@@ -105,11 +105,20 @@ class Parser:
                     toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
                 elif leftToken.value == 'LOG':
                     toBePassed.value = REGISTRY.execute("log", toBePassed.value)
+                elif leftToken == 'RANDOM': #random wihout setting the seed or anything
+                    toBePassed.value = REGISTRY.execute("random", toBePassed.value)
+
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 if leftToken.value == 'LOG':
                     if toBePassed.ReturnArrayLen() == 2: #correct for log
-                        firstArg, secondArg = toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)
-                        toBePassed = Token("FLT", REGISTRY.execute("log", firstArg.value, secondArg.value))
+                        toBePassed = Token("FLT", REGISTRY.execute("log", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)))
+                elif leftToken.value == 'HCF':
+                    toBePassed = Token("FLT", REGISTRY.execute("hcf", *[v.value for v in toBePassed.getValueArray()]))
+                elif leftToken.value == 'LCM':
+                    toBePassed = Token("FLT", REGISTRY.execute("lcm", *[v.value for v in toBePassed.getValueArray()]))
+                elif leftToken.value == 'RANDOM':
+                    toBePassed = Token("FLT", REGISTRY.execute("random", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1), toBePassed.AccessIndex(2), toBePassed.AccessIndex(3)))
+                    
             if negative:
                 toBePassed.value = 0 - toBePassed.value
             return toBePassed

@@ -23,6 +23,9 @@ class ComplexToken: #a token which has a list of arguments comma seperated
         
     def ReturnArrayLen(self):
         return len(self.valueArray)
+    
+    def getValueArray(self):
+        return self.valueArray
 
 class Variable:
     def __init__(self, character, value=0): #variable values default to 0, just like in a normal calculator
