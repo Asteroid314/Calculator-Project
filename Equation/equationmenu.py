@@ -6,7 +6,7 @@ def initialise(angleUnit, generation):
     uinput = input("Enter S for simultaneous solver, P for polynomial solver or N for SolveN: ")
     if uinput.upper() == 'N': #solveN
         expr = input("Enter the expression that you would like to solve for. It must have a variable, X, in it: ")
-        print(solveN(expr, angleUnit, generation))
+        print(SolveN(expr, angleUnit, generation))
     if uinput.upper() == 'P': # polynomial solver
         coefficients = input("Enter the coefficients of the polynomial, constant term first: ").split()
         polynomial = Polynomial(coefficients)

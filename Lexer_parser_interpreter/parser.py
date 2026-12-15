@@ -46,8 +46,7 @@ class Parser:
             
         elif curr_token.type == 'VAR':
             self.EatToken("VAR")
-            if curr_token.value != self.variableVal: #variable has not been initialised
-                return self.DecideRes(self.variableVal)
+            return self.DecideRes(self.variableVal)
             
         elif curr_token.type == 'NEGATE':
             self.EatToken("NEGATE")
