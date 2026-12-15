@@ -107,7 +107,7 @@ class Parser:
                 elif leftToken.value == 'LOG':
                     toBePassed.value = REGISTRY.execute("log", toBePassed.value)
                 elif leftToken.value == 'RANDOM': #random wihout setting the seed, just a maximum value
-                    toBePassed.value = REGISTRY.execute("random", toBePassed.value)
+                    toBePassed.value = REGISTRY.execute("output_random", toBePassed.value)
 
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 if leftToken.value == 'LOG':
@@ -181,9 +181,8 @@ class Parser:
 
         return leftToken
 
-    def ResetParser(self, newTokensArray, newAngleUnit, newRandomGenerator):
+    def ResetParser(self, newTokensArray, newAngleUnit):
         self.idx = 0
         self.tokensArray : list = newTokensArray
         self.token : Token = self.tokensArray[self.idx]
         self.angleUnit : str = newAngleUnit
-        self.randomGenerator = ReadSeedFromFile()

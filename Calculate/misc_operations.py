@@ -106,7 +106,7 @@ def create_generation_object(seed=None, multiplier=12345, increment=676): #note 
             SeedFile.write(x%10**67)
         yield x
 
-@REGISTRY.register("output_random", "Generates a pseudorandomnumber generator based on the seed", (1, 4))
-def create_random(range, generator):
-    generation = next(generator)
-    return generation % range
+@REGISTRY.register("output_random", "Generates a pseudorandomnumber generator based on the seed", (1,2))
+def next_generation(range, seed=None):
+    generation_object = create_generation_object(seed)
+    return next(generation_object) % range
