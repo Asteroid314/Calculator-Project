@@ -93,6 +93,14 @@ def hcf(*operands):
                 resultant_value = resultant_value * (factor ** power)
     return resultant_value
 
-def gen_random_num(seed, multiplier, increment): #note that multiplier, seed and increment are all arbritary so when running you can put anything they are params for versatility
-    #will use the Permuted congruential generator PRNG
-    pass
+def _gen_random_num(seed, multiplier, increment, modulus): #note that multiplier, seed and increment are all arbritary so when running you can put anything they are params for versatility
+    #will use the Linear congruential generator PRNG
+    x = seed
+    while True:
+        yield x
+        x = (multiplier * x * increment) % modulus
+
+@REGISTRY.register("random", "Generates a random number between 0 and modulus", 4)
+def call_random_num(seed, multiplier, increment, modulus):
+    generation = _gen_random_num(seed, multiplier, increment, modulus)
+    return next(generation)
