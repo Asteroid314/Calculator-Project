@@ -9,6 +9,8 @@ class Parser:
         self.token = None
         self.angleUnit = 'degree'
         self.randomGenerator = None
+        self.generator = None
+        self.variableVal = None
 
     def IncrementCharacter(self):
         self.idx += 1
@@ -37,7 +39,12 @@ class Parser:
             self.EatToken('FUNCTION')
             
         elif curr_token.type == 'VAR':
-            self.EatToken('VAR')
+            self.EatToken("VAR")
+            if curr_token.value != self.variableVal: #variable has not been initialised
+                if not self.variableVal % 1:
+                    return Token("INT", self.variableVal)
+                else:
+                    return Token("FLT", self.variableVal)
             
         elif curr_token.type == 'NEGATE':
             self.EatToken("NEGATE")
@@ -83,7 +90,6 @@ class Parser:
             leftToken = self.Factor()
         
         if leftToken.type == 'FUNCTION':
-            
             if self.token.type != 'LPAREN': #all of these functions NEED a left parenthesis after the function, so should error if this is not met.
                 raise InvalidExpressionError("There are no brackets after the function!")
             toBePassed = self.Factor() #as there will be a bracketed expression in it
@@ -107,7 +113,7 @@ class Parser:
                 elif leftToken.value == 'LOG':
                     toBePassed.value = REGISTRY.execute("log", toBePassed.value)
                 elif leftToken.value == 'RANDOM': #random wihout setting the seed, just a maximum value
-                    toBePassed.value = REGISTRY.execute("output_random", toBePassed.value)
+                    toBePassed.value = REGISTRY.execute("output_random", toBePassed.value, self.generator)
 
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 if leftToken.value == 'LOG':
@@ -117,8 +123,6 @@ class Parser:
                     toBePassed = Token("FLT", REGISTRY.execute("hcf", *[v.value for v in toBePassed.getValueArray()]))
                 elif leftToken.value == 'LCM':
                     toBePassed = Token("FLT", REGISTRY.execute("lcm", *[v.value for v in toBePassed.getValueArray()]))
-                elif leftToken.value == 'RANDOM':
-                    toBePassed = Token("FLT", REGISTRY.execute("output_random", REGISTRY.execute("new_generation", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1))))
                     
             if negative:
                 toBePassed.value = 0 - toBePassed.value
@@ -181,8 +185,10 @@ class Parser:
 
         return leftToken
 
-    def ResetParser(self, newTokensArray, newAngleUnit):
+    def ResetParser(self, newTokensArray, newAngleUnit, generatorObject, newVariableVal):
         self.idx = 0
         self.tokensArray : list = newTokensArray
         self.token : Token = self.tokensArray[self.idx]
         self.angleUnit : str = newAngleUnit
+        self.generator = generatorObject
+        self.variableVal = newVariableVal
