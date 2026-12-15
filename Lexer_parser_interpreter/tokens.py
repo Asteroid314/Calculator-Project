@@ -19,7 +19,7 @@ class ComplexToken: #a token which has a list of arguments comma seperated
         if 0 > index >= len(self.valueArray):
             return ValueError("The index that you typed in is not a valid one and was out of range.")
         else:
-            return self.valueArray[index]
+            return self.valueArray[index].value
         
     def ReturnArrayLen(self):
         return len(self.valueArray)

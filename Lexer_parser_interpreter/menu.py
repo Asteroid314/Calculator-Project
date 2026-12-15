@@ -1,5 +1,6 @@
 from . import lexer, parser, settings
 from Graphing import grapher
+from Calculate import misc_operations
 
 def RunTerminal(message, shouldReturn):
     angleUnit = 'degree' #defaults to this
