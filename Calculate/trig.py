@@ -20,10 +20,11 @@ def _reduce_angle(z):
 def _cordic_cos_sin(z):
     """Return (cos z, sin z) for an angle z in radians, using CORDIC.
     
-       Reduces z to [-pi/4, pi/4] with extended precision pi/2. 
-       Starts from a vector rotated by n quarter-turns 
-       Performs CORDIC_ITERATIONS rotations. CORDIC_K must be the 
-       product of 1/sqrt(1 + 2^-2i) over those iterations (pre-computed)."""
+    Reduces z to [-pi/4, pi/4] with extended precision pi/2. 
+    Starts from a vector rotated by n quarter-turns 
+    Performs CORDIC_ITERATIONS rotations. CORDIC_K must be the 
+    product of 1/sqrt(1 + 2^-2i) over those iterations (pre-computed).
+    """
 
     n, z = _reduce_angle(z)
     x, y = CORDIC_START[n % 4]
