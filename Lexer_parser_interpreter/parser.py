@@ -105,6 +105,9 @@ class Parser:
                     toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
                 elif leftToken.value == 'LOG':
                     toBePassed.value = REGISTRY.execute("log", toBePassed.value)
+                elif leftToken == 'RANDOM': #random wihout setting the seed or anything
+                    toBePassed.value = REGISTRY.execute("random", toBePassed.value)
+
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 if leftToken.value == 'LOG':
                     if toBePassed.ReturnArrayLen() == 2: #correct for log
