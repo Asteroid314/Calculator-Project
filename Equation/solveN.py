@@ -31,7 +31,7 @@ def SolveN(expr, angleUnit, generator): #assumes that expr is two expressions se
         #now we check for values that are getting close to one another
         if difference < 5:
             close_results = []
-            for secondVariableValue in range(0, 1000):
+            for secondVariableValue in range(-1000, 1000):
                 leftSideLexer.ResetInitialise(leftSide)
                 rightSideLexer.ResetInitialise(rightSide)
                 leftSideTokens = leftSideLexer.ParseText()
