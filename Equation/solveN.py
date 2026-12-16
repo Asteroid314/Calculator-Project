@@ -4,7 +4,15 @@ from Lexer_parser_interpreter.parser import Parser
 
 def SolveN(expr, angleUnit, generator): #assumes that expr is two expressions seperated by a = with variables on either or both sides. Uses incrementation of the X variable
     #first find the seperator between two sides.
-    results_arr = []
+    results_set = set()
+    
+    def EvaluateDifference(value):
+        parser.ResetParser(leftSideTokens, angleUnit, generator, value)
+        left_res = parser.AddSub().value
+        parser.ResetParser(rightSideTokens, angleUnit, generator, value)
+        right_res = parser.AddSub().value
+        return abs(left_res - right_res)
+    
     for idx in range(0, len(expr)-1):
         if expr[idx] == '=':
             leftSide = expr[:idx]
@@ -18,32 +26,30 @@ def SolveN(expr, angleUnit, generator): #assumes that expr is two expressions se
         rightSideLexer.ResetInitialise(rightSide)
         leftSideTokens = leftSideLexer.ParseText()
         rightSideTokens = rightSideLexer.ParseText()
-
-        parser.ResetParser(leftSideTokens, angleUnit, generator, variableValue)
-        left_res = parser.AddSub().value
-        parser.ResetParser(rightSideTokens, angleUnit, generator, variableValue)
-        right_res = parser.AddSub().value
-        difference = abs(left_res - right_res)
+        difference = EvaluateDifference(variableValue)
 
         #now we check for values that are getting close to one another
-        if difference < 1:
-            for secondVariableValue in range(1000):
-                close_results = []
+        if difference < 5:
+            close_results = []
+            for secondVariableValue in range(0, 1000):
                 leftSideLexer.ResetInitialise(leftSide)
                 rightSideLexer.ResetInitialise(rightSide)
                 leftSideTokens = leftSideLexer.ParseText()
                 rightSideTokens = rightSideLexer.ParseText()
 
-
-                if secondVariableValue != 0:
-                    new_iter = variableValue + (secondVariableValue / 1000)
-                    parser.ResetParser(leftSideTokens, angleUnit, generator, new_iter)
-                    left_res = parser.AddSub().value
-                    parser.ResetParser(rightSideTokens, angleUnit, generator, new_iter)
-                    right_res = parser.AddSub().value
-                    if abs(left_res - right_res) < 1e-2:
-                        close_results.append(new_iter)
+                newVariableValue = variableValue + (secondVariableValue / 1000)
+                accurateDistance = EvaluateDifference(newVariableValue)
+                if accurateDistance < 1e-2:
+                    close_results.append(newVariableValue)
+        
             if close_results:
-                results_arr.append(sum(close_results)/len(close_results))
+                for close_result in close_results:
+                    avg = 0
+                    times = 0
+                    for second_close_result in close_results:
+                        if abs(second_close_result - close_result) <= 1e-2:
+                            avg += second_close_result
+                            times += 1
+                    results_set.add(round(avg / times, 3))
 
-    return results_arr
+    return list(results_set)
