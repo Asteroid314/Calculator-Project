@@ -126,7 +126,7 @@ class Lexer:
                 if self.idx >= len(self.expression):
                     break
 
-            if self.char in INTEGERS or (self.char == '-' and not self.tokens) or (self.char == '-' and self.tokens and (self.expression[self.idx - 1] not in INTEGERS) and (self.tokens[-1].type != 'VAR')):
+            if self.char in INTEGERS or (self.char == '-' and not self.tokens) or (self.char == '-' and self.tokens and (self.tokens[-1].type != 'INT') and (self.tokens[-1].type != 'VAR') and (self.tokens[-1].type != 'RPAREN')):
                 resultantToken = self.InterpretNumber()
                 if resultantToken.type != 'WHITELIST':
                     self.tokens.append(resultantToken)
