@@ -7,7 +7,7 @@ class Token:
         return self.value
     
 class ComplexToken: #a token which has a list of arguments comma seperated
-    def __init__(self, type=None, value=None): #value is set afterwards
+    def __init__(self, type=None): #value is set afterwards
         self.type = type
         self.valueArray = []
         

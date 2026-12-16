@@ -28,7 +28,9 @@ def sqrt(s):
     """Return principal square root of s (positive number whose square is s). s must be real and >= 0."""
     s = check_real(s, "s", allow_inf=True)
     [s] = ensure_range(0, INF, True, True, [s])
-    return _sqrt(s)
+    res = _sqrt(s)
+    if not res % 1: return int(res)
+    else: return res
 
 @REGISTRY.register("cbrt", "Cube root", 1)
 def cbrt(s):
@@ -58,7 +60,8 @@ def cbrt(s):
         x = x - (x - t / (x * x)) / 3.0
 
     result = x * scale
-    return -result if negative else result
+    if not result % 1: return -int(result) if negative else int(result)
+    else: return -result if negative else result
 
 def _ln_m(m):
     """ln(m) for m in [sqrt(1/2), sqrt(2)) via 2*atanh((m-1)/(m+1))."""

@@ -51,4 +51,8 @@ def log(*operands):
     else:
         base, argument = operands
     _check(argument, base)
-    return _ln(argument) / _ln(base) #ts change of base
+    
+    res = _ln(argument) / _ln(base)
+    if res % 1:
+        return res
+    return int(res)

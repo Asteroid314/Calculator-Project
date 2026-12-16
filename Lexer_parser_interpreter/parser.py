@@ -25,6 +25,12 @@ class Parser:
         else:
             raise EatingTokenError(f"The token type you are inputting does not match the current token type: inputted type {tokenType}, correct type {self.token.type}")
         
+    def DecideRes(self, var): #takes in a value and returns either a flt or int token
+        if not var % 1:
+            return Token("INT", var)
+        else:
+            return Token("FLT", var)
+        
     def Factor(self):
         curr_token = self.token
         negative = False
@@ -40,11 +46,7 @@ class Parser:
             
         elif curr_token.type == 'VAR':
             self.EatToken("VAR")
-            if curr_token.value != self.variableVal: #variable has not been initialised
-                if not self.variableVal % 1:
-                    return Token("INT", self.variableVal)
-                else:
-                    return Token("FLT", self.variableVal)
+            return self.DecideRes(self.variableVal)
             
         elif curr_token.type == 'NEGATE':
             self.EatToken("NEGATE")
@@ -118,11 +120,11 @@ class Parser:
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 if leftToken.value == 'LOG':
                     if toBePassed.ReturnArrayLen() == 2: #correct for log
-                        toBePassed = Token("FLT", REGISTRY.execute("log", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)))
+                        toBePassed = self.DecideRes(REGISTRY.execute("log", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)))
                 elif leftToken.value == 'HCF':
-                    toBePassed = Token("FLT", REGISTRY.execute("hcf", *[v.value for v in toBePassed.getValueArray()]))
+                    toBePassed = self.DecideRes(REGISTRY.execute("hcf", *[v.value for v in toBePassed.getValueArray()]))
                 elif leftToken.value == 'LCM':
-                    toBePassed = Token("FLT", REGISTRY.execute("lcm", *[v.value for v in toBePassed.getValueArray()]))
+                    toBePassed = self.DecideRes(REGISTRY.execute("lcm", *[v.value for v in toBePassed.getValueArray()]))
                     
             if negative:
                 toBePassed.value = 0 - toBePassed.value
