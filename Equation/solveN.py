@@ -4,7 +4,7 @@ from Lexer_parser_interpreter.parser import Parser
 
 def SolveN(expr, angleUnit, generator): #assumes that expr is two expressions seperated by a = with variables on either or both sides. Uses incrementation of the X variable
     #first find the seperator between two sides.
-    results_set = set()
+    resultsSet = set()
     
     def EvaluateDifference(value):
         parser.ResetParser(leftSideTokens, angleUnit, generator, value)
@@ -12,6 +12,14 @@ def SolveN(expr, angleUnit, generator): #assumes that expr is two expressions se
         parser.ResetParser(rightSideTokens, angleUnit, generator, value)
         right_res = parser.AddSub().value
         return abs(left_res - right_res)
+    
+    def AddRoot(resultsSet : list, newRoot, tolerance=0.1): #this just averages similar roots
+        for result in resultsSet.copy():
+            if abs(result - newRoot) < tolerance:
+                resultsSet.remove(result)
+                resultsSet.add((result + newRoot) / 2)
+                return 
+        resultsSet.add(newRoot)
     
     for idx in range(0, len(expr)-1):
         if expr[idx] == '=':
@@ -29,8 +37,8 @@ def SolveN(expr, angleUnit, generator): #assumes that expr is two expressions se
         difference = EvaluateDifference(variableValue)
 
         #now we check for values that are getting close to one another
-        if difference < 5:
-            close_results = []
+        closeResults = []
+        if difference < 5: #arbritary distance value that triggers when two functions get close enough to one another, causing more precise incrementation
             for secondVariableValue in range(-1000, 1000):
                 leftSideLexer.ResetInitialise(leftSide)
                 rightSideLexer.ResetInitialise(rightSide)
@@ -40,16 +48,22 @@ def SolveN(expr, angleUnit, generator): #assumes that expr is two expressions se
                 newVariableValue = variableValue + (secondVariableValue / 1000)
                 accurateDistance = EvaluateDifference(newVariableValue)
                 if accurateDistance < 1e-2:
-                    close_results.append(newVariableValue)
+                    closeResults.append(newVariableValue)
         
-            if close_results:
-                for close_result in close_results:
-                    avg = 0
-                    times = 0
-                    for second_close_result in close_results:
-                        if abs(second_close_result - close_result) <= 1e-2:
-                            avg += second_close_result
-                            times += 1
-                    results_set.add(round(avg / times, 3))
+            if closeResults:
+                closeResults.sort()
+                results = [closeResults[0]]
+                for result in closeResults[1:]:
+                    if result - results[-1] <= 2e-1:
+                        results.append(result)
+                    else:
+                        average = sum(results)/len(results)
+                        AddRoot(resultsSet, average, 0.1)
+                        results = [result]
+                #offload last item
+                if results:
+                    average = sum(results)/len(results)
+                    AddRoot(resultsSet, average, 0.1)
+                    
 
-    return list(results_set)
+    return list(resultsSet)
