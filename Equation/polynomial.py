@@ -1,6 +1,6 @@
-from Calculate.roots import _two_prod
 from Calculate.constants import INF
-from .polynomial_solver import _quadratic_roots, _cubic_roots, _two_sum
+from .polynomial_solver import _quadratic_roots, _cubic_roots
+from Calculate.float_helpers import _two_sum, _two_prod
 
 class _AllReals:
     """Marker returned by solve() for the zero polynomial: every number is a 
