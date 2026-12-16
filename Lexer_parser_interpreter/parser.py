@@ -98,11 +98,11 @@ class Parser:
             
             if isinstance(toBePassed, Token):
                 if leftToken.value == 'SIN':
-                    toBePassed.value = REGISTRY.execute("sine", REGISTRY.execute("deg_to_rad", toBePassed.value))
+                    toBePassed.value = REGISTRY.execute("sine", toBePassed.value)
                 elif leftToken.value == 'COS':
-                    toBePassed.value = REGISTRY.execute("cosine", REGISTRY.execute("deg_to_rad", toBePassed.value))
+                    toBePassed.value = REGISTRY.execute("cosine", toBePassed.value)
                 elif leftToken.value ==  'TAN':
-                    toBePassed.value = REGISTRY.execute("tangent", REGISTRY.execute("deg_to_rad", toBePassed.value))
+                    toBePassed.value = REGISTRY.execute("tangent", toBePassed.value)
                 elif leftToken.value == 'ARCSINE':
                     if self.angleUnit == 'degree':
                         toBePassed.value = REGISTRY.execute("rad_to_deg", REGISTRY.execute("arcsine", toBePassed.value))

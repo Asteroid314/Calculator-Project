@@ -1,61 +1,102 @@
 from .validation import *
 from .registry import REGISTRY
-from .constants import *
+from .constants import _S, _C
+from .conversions import _prepare
 from .roots import _sqrt
-from .float_helpers import _split
+from .float_helpers import _split, _two_prod
+from Lexer_parser_interpreter import settings
 
-def _clean(value, eps=1e-14):
-    """Reduces values below eps in magnitude to 0."""
-    return 0.0 if abs(value) < eps else value
+# Radian reduction is exact for |angle| below 2**21 * (pi/2) = 3.29 million
+MAX_RADIANS = 3.2e6
 
-def _reduce_angle(z):
-    """Return (n, r) with z = n*(pi/2) + r and r in [-pi/4, pi/4].
-       Reduction is accurate to |z| within 1.6 million."""
+def _kernel(z, zlo=0.0):
+    """(cos, sin) of z + zlo for |z| up to about 0.8 (zlo is a tiny extra angle)."""
+    w = z * z
+    p = _S[8]
+    for k in range(7, -1, -1):
+        p = p * w + _S[k]
+    q = _C[7]
+    for k in range(6, -1, -1):
+        q = q * w + _C[k]
+    s = z + (z * w) * p
+    c = 1.0 - (0.5 * w - (w * w) * q)
+    if zlo != 0.0:
+        s, c = s + zlo * c, c - zlo * s
+    return c, s
+
+def _quadrant(n, c, s):
+    """(cos, sin) of (angle + n quarter-turns) from (cos, sin) of the angle."""
+    n %= 4
+    if n == 0:
+        return c, s
+    if n == 1:
+        return 0.0 - s, c
+    if n == 2:
+        return 0.0 - c, 0.0 - s
+    return s, 0.0 - c
+
+def _cos_sin_rad(z):
+    """(cos z, sin z) for z in radians, |z| below about 1.6 million."""
     n = round(z * INV_PIO2)
     r = z - n * PIO2_1
     r -= n * PIO2_2
     r -= n * PIO2_3
     r -= n * PIO2_3T
-    return n, r
+    c, s = _kernel(r)
+    return _quadrant(n, c, s)
 
-def _cordic_cos_sin(z):
-    """Return (cos z, sin z) for an angle z in radians, using CORDIC.
+def _cos_sin_deg(x):
+    """(cos, sin) of x degrees, x a finite float of any size.
     
-    Reduces z to [-pi/4, pi/4] with extended precision pi/2. 
-    Starts from a vector rotated by n quarter-turns 
-    Performs CORDIC_ITERATIONS rotations. CORDIC_K must be the 
-    product of 1/sqrt(1 + 2^-2i) over those iterations (pre-computed).
-    """
+    x mod 360 and then mod 90 are exact, so multiples of 90 
+    give exact 0 and +-1, then the remainder (at most 45 degrees)
+    is converted to radians as a hi + lo pair."""
+    if x == 0.0:
+        return 1.0, x
+    a = -x if x < 0.0 else x
+    t = a % 360.0
+    n = round(t / 90.0)
+    r = t - 90.0 * n
+    if r == 0.0:
+        c, s = 1.0, 0.0
+    else:
+        z, e = _two_prod(r, RAD_HI)
+        c, s = _kernel(z, e + r * RAD_LO)
+    c, s = _quadrant(n, c, s)
+    return (c, -s) if x < 0.0 else (c, s)
 
-    n, z = _reduce_angle(z)
-    x, y = CORDIC_START[n % 4]
-
-    # Main loop - converge on exact angle
-    for i in range(CORDIC_ITERATIONS):
-        t = 2.0 ** -i
-        d = 1 if z >= 0 else -1
-        x, y, z = x - d * y * t, y + d * x * t, z - d * CORDIC_ARCTANS[i]
-    return _clean(x), _clean(y)
+def _cos_sin(x):
+    """(cos, sin) of the angle x, in the current angle unit."""
+    x = _prepare(x)
+    unit = settings.angle_unit
+    if unit == "degree":
+        return _cos_sin_deg(x)
+    if unit == "radian":
+        if not -MAX_RADIANS <= x <= MAX_RADIANS:
+            raise ValueError(
+                f"angle must be within {MAX_RADIANS:g} radians (use degrees for larger angles)")
+        return _cos_sin_rad(x)
+    raise ValueError(f"unknown angle unit {unit!r}")
 
 @REGISTRY.register("sine", "Sine", 1)
 def sine(x):
-    """Return sine of angle x (radians). x must be real."""
-    x = check_real(x, "x")
-    return _cordic_cos_sin(x)[1]
+    """Sine of x in the current angle unit."""
+    return _cos_sin(x)[1]
 
 @REGISTRY.register("cosine", "Cosine", 1)
 def cosine(x):
-    """Return cosine of angle x (radians). x must be real."""
-    x = check_real(x, "x")
-    return _cordic_cos_sin(x)[0]
+    """Cosine of x in the current angle unit."""
+    return _cos_sin(x)[0]
 
 @REGISTRY.register("tangent", "Tangent", 1)
 def tangent(x):
-    """Return tangent of angle x (radians). x must be real and not an odd multiple of pi/2."""
-    x = check_real(x, "x")
-    cordic_result = _cordic_cos_sin(x)
-    ensure_not_all(0, [cordic_result[0]])
-    return cordic_result[1] / cordic_result[0]
+    """Tangent of x in the current angle unit. Undefined (ValueError) at odd
+    multiples of 90 degrees."""
+    c, s = _cos_sin(x)
+    if c == 0.0:
+        raise ValueError("tangent is undefined at odd multiples of 90 degrees")
+    t = s / c
+    return t if t != 0.0 else x * 0.0
 
 def _arcsine(x):
     """Core routine. Requires a float with -1 <= x <= 1 (validated by 

@@ -1,10 +1,10 @@
-from . import lexer, parser, settings
+from . import lexer, parser, settings, settings_menu
 from Graphing import grapher
 from Calculate import registry
 from Equation import equationmenu
 
 def RunTerminal(message, shouldReturn):
-    angleUnit = 'degree' #defaults to this
+    settings.set_angle_unit("degree") #defaults to this
     mode = 'normal'
     generation = registry.REGISTRY.execute("new_generation")
     myLexer = lexer.Lexer()
@@ -19,16 +19,16 @@ def RunTerminal(message, shouldReturn):
             if menuInput == 'C':
                 continue
             elif menuInput == 'G': #the user has entered graphing mode
-                grapher.create_y_vals(angleUnit)
+                grapher.create_y_vals(settings.angle_unit)
             elif menuInput == 'S':
-                angleUnit, mode = settings.DisplaySettingsMenu(angleUnit, mode)
+                mode = settings_menu.DisplaySettingsMenu(mode)
             elif menuInput == 'E':
-                equationmenu.initialise(angleUnit, generation)
+                equationmenu.initialise(settings.angle_unit, generation)
                 
         else:
             myLexer.ResetInitialise(uinput)
             lexedTokens = myLexer.ParseText()
-            myParser.ResetParser(lexedTokens, angleUnit, generation, 0) #0 is default variable set value
+            myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
             parsedResult = myParser.AddSub()
             if shouldReturn:
                 return parsedResult
