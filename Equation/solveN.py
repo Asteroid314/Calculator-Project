@@ -1,60 +1,110 @@
 from Lexer_parser_interpreter.lexer import Lexer
 from Lexer_parser_interpreter.parser import Parser
 
-
-def SolveN(expr, angleUnit, generator, precision=4): #assumes that expr is two expressions seperated by a = with variables on either or both sides. Uses incrementation of the X variable
-    #first find the seperator between two sides.
-    resultsSet = set()
-    prevDistance = None
-    prevXval = None
+class MalformationError(Exception):
+    '''The SolveN expression is malformed, as there is no "=" seperating the two statements. Hence, solveN cannot occur'''
     
-    def EvaluateDifference(value):
+class UndefinedError(Exception):
+    '''A variable has been undefined and another process attempted to be use it'''
+
+class SolveN:
+    def __init__(self, expr, angleUnit, generator, precision=3):
+        self.expr = expr #an expression that has not yet been tokenized
+        self.angleUnit = angleUnit
+        self.generator = generator
+        self.precision = precision #how many dp to round the final results to
+        self.parser = Parser() #the same parser will be used to parse all inputs and will never need to be different
+        self.LeftSideLexer = Lexer()
+        self.RightSideLexer = Lexer()
+        self.results = []
+        self.lhs = None
+        self.rhs = None
+        self.leftTokens = None
+        self.rightTokens = None
         
-        leftSideLexer.ResetInitialise(leftSide)
-        rightSideLexer.ResetInitialise(rightSide)
-        leftSideTokens = leftSideLexer.ParseText()
-        rightSideTokens = rightSideLexer.ParseText()
+    def CheckForEditingUndefined(self, **operands):
+        for name, val in operands.items():
+            if val is None:
+                raise UndefinedError(f"You are trying to edit {name} before it has a value")
         
+    def ValidateInputSides(self):
+        '''Checks for variables on at least one side of the expression. Requires self.lhs and self.rhs to have values'''
+        self.CheckForEditingUndefined(lhs=self.lhs, rhs=self.rhs)
+        leftCount = 0
+        rightCount = 0
+        for char in self.lhs:
+            if char == 'X':
+                leftCount += 1
+        for char in self.rhs:
+            if char == 'X':
+                rightCount += 1
         
-        parser.ResetParser(leftSideTokens, angleUnit, generator, value)
-        left_res = parser.AddSub().value
-        parser.ResetParser(rightSideTokens, angleUnit, generator, value)
-        right_res = parser.AddSub().value
+        if leftCount == 0 and rightCount == 0:
+            raise MalformationError("Neither side of the input contains a variable when it must do.")
+        
+    def SplitInput(self):
+        '''This function performs validation to make sure SolveN input is of a desired type, 
+        and then returns the index of the seperator'''
+        if not isinstance(self.expr, str): raise TypeError("The inputted expression does not match the desired data type")
+        if self.expr.count("=") != 1: raise MalformationError("Expression must contain only one '='. ")
+        
+        self.lhs, self.rhs = self.expr.split("=")
+        
+        if (not self.lhs.strip()) or (not self.rhs.strip()):
+            raise UndefinedError("One of the sides of your expression is undefined.")
+        self.ValidateInputSides()
+    
+    def InitialiseLexersAndTokens(self):
+        '''This just resets the lexers and their tokens. Cannot be called before splitting the input since it accesses the lhs and rhs.'''
+        self.CheckForEditingUndefined(lhs=self.lhs, rhs=self.rhs)
+        self.LeftSideLexer.ResetInitialise(self.lhs)
+        self.leftTokens = self.LeftSideLexer.ParseText()
+        self.RightSideLexer.ResetInitialise(self.rhs)
+        self.rightTokens = self.RightSideLexer.ParseText()
+        
+    
+    def EvaluateDifference(self, variableValue):
+        '''Takes in an argument which is an expression to be solved, with two sides seperated by an = character
+        and returns the difference between two sides'''
+        self.CheckForEditingUndefined(leftTokens=self.leftTokens, rightTokens=self.rightTokens)
+        
+        self.parser.ResetParser(self.leftTokens.copy(), self.angleUnit, self.generator, variableValue)
+        left_res = self.parser.AddSub().value
+        self.parser.ResetParser(self.rightTokens.copy(), self.angleUnit, self.generator, variableValue)
+        right_res = self.parser.AddSub().value
+        
         return left_res - right_res
-    
-    
-    for idx in range(0, len(expr)-1):
-        if expr[idx] == '=':
-            leftSide = expr[:idx]
-            rightSide = expr[idx+1:]
-            leftSideLexer = Lexer()
-            rightSideLexer = Lexer()
-            leftSideLexer.ResetInitialise(leftSide)
-            rightSideLexer.ResetInitialise(rightSide)
-            
-            parser = Parser()
-            
-    for variableValue in range(-1000, 1000): #from -1000 to 1000, 3dp
-        difference = EvaluateDifference(variableValue)
-        #now we check for changes in sign
-        if prevDistance is not None:
-            if (prevDistance < 0 and difference >= 0) or (prevDistance >= 0 and difference < 0): #arbritary distance value that triggers when two functions get close enough to one another, causing more precise incrementation
-                while abs(prevXval - variableValue) > 1e-6:
-                    midpoint = (prevXval + variableValue) / 2
-                    evaulatedResult = EvaluateDifference(midpoint)
+        
+    def SolveN(self): #assumes that expr is two expressions seperated by a = with variables on either or both sides. Uses incrementation of the X variable
+        #first find the seperator between two sides.
+        prevDistance = None
+        prevXval = None
+        self.results = [] #resetting results.
+        
+        self.SplitInput() #we must split the input before working with the two sides
+        self.InitialiseLexersAndTokens()
                 
-                    print(midpoint, evaulatedResult)
-                    
-                    if evaulatedResult == 0:
-                        break
-                    
-                    elif (prevDistance < 0 and evaulatedResult < 0) or (prevDistance >= 0 and evaulatedResult >= 0):
-                        prevXval = midpoint
-                    else:
-                        variableValue = midpoint
-                resultsSet.add(round(midpoint, precision))
-        prevDistance = difference
-        prevXval = variableValue
-                    
+        for variableValue in range(-1000, 1000): #from -1000 to 1000, 3dp
+            difference = self.EvaluateDifference(variableValue)
+            #now we check for changes in sign
+            if prevDistance is not None:
+                if (prevDistance < 0 and difference >= 0) or (prevDistance >= 0 and difference < 0): #arbritary distance value that triggers when two functions get close enough to one another, causing more precise incrementation
+                    for _ in range(100):
+                        midpoint = (prevXval + variableValue) / 2
+                        evaulatedResult = self.EvaluateDifference(midpoint)
+                        
+                        if evaulatedResult == 0:
+                            break
+                        
+                        elif (prevDistance < 0 and evaulatedResult < 0) or (prevDistance >= 0 and evaulatedResult >= 0):
+                            prevXval = midpoint
+                            prevDistance = evaulatedResult
+                        else:
+                            variableValue = midpoint
+                            
+                    self.results.append(round(midpoint, self.precision))
+            prevDistance = difference
+            prevXval = variableValue
+                        
 
-    return list(resultsSet)
+        return self.results
