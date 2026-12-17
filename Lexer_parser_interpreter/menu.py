@@ -3,7 +3,7 @@ from Graphing import grapher
 from Calculate import registry
 from Equation import equationmenu
 
-def RunTerminal(message, shouldReturn):
+def RunTerminal(message):
     settings.set_angle_unit("degree") #defaults to this
     mode = 'normal'
     generation = registry.REGISTRY.execute("new_generation")
@@ -30,6 +30,4 @@ def RunTerminal(message, shouldReturn):
             lexedTokens = myLexer.ParseText()
             myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
             parsedResult = myParser.AddSub()
-            if shouldReturn:
-                return parsedResult
             print(parsedResult.value)
