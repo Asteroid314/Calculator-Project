@@ -4,11 +4,12 @@ from Lexer_parser_interpreter.tokens import *
 from .errors import *
 
 class SolveN:
-    def __init__(self, expr, angleUnit, generator, precision=3):
+    def __init__(self, expr, angleUnit, generator, precision=3, tolerance=1e-6):
         self.expr = expr #an expression that has not yet been tokenized
         self.angleUnit = angleUnit
         self.generator = generator
         self.precision = precision #how many dp to round the final results to
+        self.tolerance = tolerance
         self.parser = Parser() #the same parser will be used to parse all inputs and will never need to be different
         self.LeftSideLexer = Lexer()
         self.RightSideLexer = Lexer()
@@ -25,6 +26,8 @@ class SolveN:
             return [self.CopyTokens(item) for item in data]
         if hasattr(data, 'type') and hasattr(data, 'value'):
             return Token(data.type, data.value)
+        else:
+            raise MalformationError("Only tokens should be passed into this function")
             
     def CheckForEditingUndefined(self, **operands):
         for name, val in operands.items():
@@ -86,37 +89,43 @@ class SolveN:
         
     def SolveN(self): #assumes that expr is two expressions seperated by a = with variables on either or both sides. Uses incrementation of the X variable
         #first find the seperator between two sides.
-        prevDistance = None
+        prevDifference = None
         prevXval = None
         self.results = [] #resetting results.
+        step : int = 1
+        variableValue = -1000
         
         self.SplitInput() #we must split the input before working with the two sides
         self.InitialiseLexersAndTokens()
                 
-        for variableValue in range(-1000, 1000): #from -1000 to 1000, increments of 0.1
+        while variableValue <= 1000:
             difference = self.EvaluateDifference(variableValue)
             #now we check for changes in sign
-            if prevDistance is not None:
-                if (prevDistance < 0 and difference >= 0) or (prevDistance >= 0 and difference < 0): #arbritary distance value that triggers when two functions get close enough to one another, causing more precise incrementation
+            if prevDifference is not None:
+                if (prevDifference < 0 and difference >= 0) or (prevDifference >= 0 and difference < 0): #arbritary distance value that triggers when two functions get close enough to one another, causing more precise incrementation
+                    left, right, leftX, rightX = prevDifference, difference, prevXval, variableValue
                     for _ in range(100):
-                        midpoint = (prevXval + variableValue) / 2
+                        midpoint = (leftX + rightX) / 2
                         evaulatedResult = self.EvaluateDifference(midpoint)
                         
-                        if evaulatedResult == 0:
+                        if abs(evaulatedResult) < self.tolerance:
                             break
                         
-                        elif (prevDistance < 0 and evaulatedResult < 0) or (prevDistance >= 0 and evaulatedResult >= 0):
-                            prevXval = midpoint
-                            prevDistance = evaulatedResult
+                        elif (left < 0 and evaulatedResult < 0) or (left >= 0 and evaulatedResult >= 0):
+                            leftX = midpoint
+                            left = evaulatedResult
                         else:
-                            variableValue = midpoint
+                            rightX = midpoint
+                            right = evaulatedResult
                     self.AddToResults(midpoint)
                     
-            if abs(difference) < 10 ** (-self.precision):
+            if abs(difference) < self.tolerance:
                 self.AddToResults(variableValue)
                     
-            prevDistance = difference
+            prevDifference = difference
             prevXval = variableValue
+            
+            variableValue += step
                         
 
         return self.results

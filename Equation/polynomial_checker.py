@@ -5,53 +5,72 @@ from Lexer_parser_interpreter.parser import Parser
 class PolynomialChecker:
     '''A simple class to determine if an expression containing X as the variable is polynomial or not'''
     
-    def __init__(self, expr, minDegree=0):
+    def __init__(self, expr, desiredMaxDegree):
         self.expr = self.Validate(expr)
         self.lexer = Lexer()
         self.parser = Parser()
-        self.minDegree = minDegree
+        self.desiredMaxDegree = desiredMaxDegree
+        self.constantTerm = 0 #the term that will not be included when 
+        self.resultsDict = {}
     
     def Validate(self, expr) -> str:
         if not expr:
             return MalformationError("Expression cannot be empty")
         return expr
     
-    def Evaluate(self, toBeInitialised: str, angleUnit=None, generator=None, variableValue=None) -> int:
+    def Evaluate(self, toBeInitialised: str, angleUnit='degree', generator=None, variableValue=0) -> int:
         '''This method tokenizes and parses a string in order to get a numerical value from it'''
         self.lexer.ResetInitialise(toBeInitialised)
         tokens = self.lexer.ParseText()
         self.parser.ResetParser(tokens, angleUnit, generator, variableValue)
         result = self.parser.AddSub()
         return result.value
-
-    def SeperatePolynomial(self) -> list:
-        '''This seperates the polynomial out into a list of the power after the term and each X term'''
-        resultsArr = []
-        xIdx = 0
-        powerIdx = 0
-        bracketed = 0
-        for idx, char in enumerate(self.expr):
-            if char == 'X':
-                xIdx = idx
-            elif char == '(': #expression has been bracketed so we treat it differently
-                bracketed += 1
-            elif char == ')':
-                bracketed -= 1
-            if ((char == '+' or char == '-') and bracketed == 0) or char == self.expr[-1]: #meaning the power after the X term has been cut off
-                powerIdx = idx
-                if char != self.expr[-1]: #we can append it normally
-                    resultsArr.append(self.expr[xIdx + 2:powerIdx])
-                else:
-                    resultsArr.append(self.expr[xIdx + 2:])
-        return resultsArr
     
-    def IsPolynomial(self, powersArray, angleUnit='degree', generator=None, variableValue=None): #we will not be working with generator or variable value, angle unit is defaulted to degrees
-        results = []
-        '''This method just goes through the powers array, evaluates it and from that can decide if the expression is polynomial or not.'''
-        for power in powersArray:
-            results.append(self.Evaluate(power, angleUnit, generator, variableValue))
-            
-        if max(results) >= self.minDegree:
-            return True
+    def AddToResultsDict(self, index, value):
+        '''Validates the value you are adding to the results dictionary'''
+        if (index != 0 and not index) or (not value):
+            raise UndefinedError("You are trying to add undefined indexes and values to the results dictionary")
+        
+        if index not in self.resultsDict.keys():
+            self.resultsDict[index] = value
         else:
-            return False
+            self.resultsDict[index] += value
+
+    def GetPowers(self) -> list:
+        '''This seperates the polynomial out into its individual terms and then adds the sum of terms of each power to a dictionary'''
+        results = self.expr.replace('-', ' -').replace('+', ' ').split()
+        for result in results:
+            xCount = 0
+            for idx, char in enumerate(result):
+                if char == 'X':
+                    xCount += 1
+                    if idx == 0: #first character
+                        self.AddToResultsDict(self.Evaluate(result[idx + 2:]), 1)
+                    else:
+                        if idx < len(result) - 2 and result[idx + 1] == '^':
+                            self.AddToResultsDict(self.Evaluate(result[idx + 2:]), self.Evaluate(result[:idx]))
+                        else:
+                            self.AddToResultsDict(1, self.Evaluate(result[:idx]))
+            if not xCount:
+                self.AddToResultsDict(0, self.Evaluate(result))
+        
+        
+        return self.resultsDict
+    
+    def IsDesiredPolynomial(self):
+        '''Can only be ran after GetPowers. Checks if the polynomial is what the user wanted'''
+        if not self.resultsDict:
+            raise UndefinedError("You are trying to compare results dict before it is defined.")
+        
+        return max(self.resultsDict.keys()) == self.desiredMaxDegree
+        
+    def PerformDiscriminant(self, results): #incomplete
+        if self.IsDesiredPolynomial(self.GetPowers()):
+            if self.desiredMaxDegree == 2 and len(results) == 2: #it is a quadratic
+                print(results)
+            elif self.desiredMaxDegree == 3 and len(results) == 3: #it is a cubic
+                pass
+        else:
+            raise MalformationError("The polynomial's maximum degree was not what you were looking for")
+test = PolynomialChecker('X^2+3X-3', 2)
+print(test.GetPowers())
