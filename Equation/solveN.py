@@ -1,11 +1,6 @@
 from Lexer_parser_interpreter.lexer import Lexer
 from Lexer_parser_interpreter.parser import Parser
-
-class MalformationError(Exception):
-    '''The SolveN expression is malformed, as there is no "=" seperating the two statements. Hence, solveN cannot occur'''
-    
-class UndefinedError(Exception):
-    '''A variable has been undefined and another process attempted to be use it'''
+from .errors import *
 
 class SolveN:
     def __init__(self, expr, angleUnit, generator, precision=3):

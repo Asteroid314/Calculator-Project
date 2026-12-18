@@ -1,5 +1,6 @@
 from Calculate.float_helpers import _two_prod, _two_sum, _decompose, _scale2
 from Calculate.roots import _sqrt
+from .errors import *
 
 def _cubic_dd(a, b, c, d, x):
     s, r = a, 0.0

@@ -1,12 +1,4 @@
-class NoSolutionError(ValueError):
-    """The equations contradict each other."""
-
-class InfiniteSolutionsError(ValueError):
-    """The equations do not pin down every unknown; free_variables says how many are left free."""
-
-    def __init__(self, message, free_variables):
-        super().__init__(message)
-        self.free_variables = free_variables
+from errors import *
 
 class LinearSystem:
     """Simultaneous linear equations with up to MAX_UNKNOWNS unknowns.
