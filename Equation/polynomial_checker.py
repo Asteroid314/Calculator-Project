@@ -72,5 +72,3 @@ class PolynomialChecker:
                 pass
         else:
             raise MalformationError("The polynomial's maximum degree was not what you were looking for")
-test = PolynomialChecker('X^2+3X-3', 2)
-print(test.GetPowers())
