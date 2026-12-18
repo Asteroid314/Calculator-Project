@@ -9,3 +9,6 @@ class InvalidExpressionError(Exception):
 class EatingTokenError(Exception):
     """Token being eaten is invalid."""
     pass
+
+class ParameterError(Exception):
+    """The parameters to a function are either missing or wrong"""

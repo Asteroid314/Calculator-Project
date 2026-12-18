@@ -13,6 +13,7 @@ class Parser:
         self.variableVal = None
 
     def IncrementCharacter(self):
+        '''Increments the index and corresponding character'''
         self.idx += 1
         if self.token.type != 'EOL':
             self.token = self.tokensArray[self.idx]
@@ -20,16 +21,30 @@ class Parser:
         return False
 
     def EatToken(self, tokenType):
+        '''A validation method to make sure that the current token is the one being fed into EatToken.'''
         if self.token.type == tokenType: #therefore it is correct
             self.IncrementCharacter()
         else:
             raise EatingTokenError(f"The token type you are inputting does not match the current token type: inputted type {tokenType}, correct type {self.token.type}")
         
-    def DecideRes(self, var): #takes in a value and returns either a flt or int token
+    def DecideRes(self, var): 
+        '''Takes in a value and returns the correct token. This is useful for later processing as integers may be considered floating point
+        causing them to break'''
         if not var % 1:
             return Token("INT", var)
         else:
             return Token("FLT", var)
+        
+    def DecideAngleUnit(self, func : str, functionOutputType : str,  *operands) -> int:
+        '''Simplifies the process of calling a function like sin since you do not have to check the angle unit for every single function call that requires it.
+        Function input type is a variable asking for the angle unit that the function requires to operate properly.'''
+        if (not func) or (not functionOutputType):
+            raise ParameterError("The parameters are missing.")
+        
+        if self.angleUnit == functionOutputType:
+            return REGISTRY.execute(func, *operands)
+        else:
+            return REGISTRY.execute(UNIT_CONVERSIONS[(self.angleUnit, functionOutputType)], REGISTRY.execute(func, *operands))
         
     def Factor(self):
         curr_token = self.token
@@ -84,6 +99,8 @@ class Parser:
         return curr_token
     
     def FunctionsParsing(self):
+        '''Handles all function parsing. Will be optimized later'''
+        
         negative = False
         leftToken = self.Factor()
         
@@ -96,7 +113,7 @@ class Parser:
                 raise InvalidExpressionError("There are no brackets after the function!")
             toBePassed = self.Factor() #as there will be a bracketed expression in it
             
-            if isinstance(toBePassed, Token):
+            if isinstance(toBePassed, Token): #this must be optimized later
                 if leftToken.value == 'SIN':
                     toBePassed.value = REGISTRY.execute("sine", toBePassed.value)
                 elif leftToken.value == 'COS':
@@ -104,10 +121,13 @@ class Parser:
                 elif leftToken.value ==  'TAN':
                     toBePassed.value = REGISTRY.execute("tangent", toBePassed.value)
                 elif leftToken.value == 'ARCSINE':
-                    if self.angleUnit == 'degree':
-                        toBePassed.value = REGISTRY.execute("rad_to_deg", REGISTRY.execute("arcsine", toBePassed.value))
-                    elif self.angleUnit == 'radian':
-                        toBePassed.value = REGISTRY.execute("arcsine", toBePassed.value)
+                    toBePassed.value = self.DecideAngleUnit("arcsine", "radian", toBePassed.value)
+                elif leftToken.value == 'ABS':
+                    toBePassed.value = REGISTRY.execute("absolute", toBePassed.value)
+                elif leftToken.value == 'CEIL':
+                    toBePassed.value = REGISTRY.execute("ceil", toBePassed.value)
+                elif leftToken.value == 'FLOOR':
+                    toBePassed.value = REGISTRY.execute("floor", toBePassed.value)
                 elif leftToken.value == 'SQRT':
                     toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
                 elif leftToken.value == 'CBRT':
@@ -188,6 +208,7 @@ class Parser:
         return leftToken
 
     def ResetParser(self, newTokensArray, newAngleUnit, generatorObject, newVariableVal):
+        '''Resets the parser. Useful for when a parser object is used several times.'''
         self.idx = 0
         self.tokensArray : list = newTokensArray
         self.token : Token = self.tokensArray[self.idx]
