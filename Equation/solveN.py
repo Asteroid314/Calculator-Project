@@ -1,6 +1,13 @@
 from Lexer_parser_interpreter.lexer import Lexer
 from Lexer_parser_interpreter.parser import Parser
+from Lexer_parser_interpreter.tokens import *
 from .errors import *
+
+def CopyTokens(data):
+    if type(data) == list:
+        return [CopyTokens(item) for item in data]
+    if hasattr(data, 'type') and hasattr(data, 'value'):
+        return Token(data.type, data.value)
 
 class SolveN:
     def __init__(self, expr, angleUnit, generator, precision=3):
@@ -63,12 +70,17 @@ class SolveN:
         and returns the difference between two sides'''
         self.CheckForEditingUndefined(leftTokens=self.leftTokens, rightTokens=self.rightTokens)
         
-        self.parser.ResetParser(self.leftTokens.copy(), self.angleUnit, self.generator, variableValue)
+        self.parser.ResetParser(CopyTokens(self.leftTokens), self.angleUnit, self.generator, variableValue)
         left_res = self.parser.AddSub().value
-        self.parser.ResetParser(self.rightTokens.copy(), self.angleUnit, self.generator, variableValue)
+        self.parser.ResetParser(CopyTokens(self.rightTokens), self.angleUnit, self.generator, variableValue)
         right_res = self.parser.AddSub().value
         
         return left_res - right_res
+        
+    def AddToResults(self, toCheck):
+        '''A method to verify that the root being added is not already in the results list'''
+        if round(toCheck, self.precision) not in self.results:
+            self.results.append(round(toCheck, self.precision))
         
     def SolveN(self): #assumes that expr is two expressions seperated by a = with variables on either or both sides. Uses incrementation of the X variable
         #first find the seperator between two sides.
@@ -79,7 +91,7 @@ class SolveN:
         self.SplitInput() #we must split the input before working with the two sides
         self.InitialiseLexersAndTokens()
                 
-        for variableValue in range(-1000, 1000): #from -1000 to 1000, 3dp
+        for variableValue in range(-1000, 1000): #from -1000 to 1000, increments of 0.1
             difference = self.EvaluateDifference(variableValue)
             #now we check for changes in sign
             if prevDistance is not None:
@@ -96,8 +108,11 @@ class SolveN:
                             prevDistance = evaulatedResult
                         else:
                             variableValue = midpoint
-                            
-                    self.results.append(round(midpoint, self.precision))
+                    self.AddToResults(midpoint)
+                    
+            if abs(difference) < 10 ** (-self.precision):
+                self.AddToResults(variableValue)
+                    
             prevDistance = difference
             prevXval = variableValue
                         
