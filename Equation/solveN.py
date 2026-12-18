@@ -3,12 +3,6 @@ from Lexer_parser_interpreter.parser import Parser
 from Lexer_parser_interpreter.tokens import *
 from .errors import *
 
-def CopyTokens(data):
-    if type(data) == list:
-        return [CopyTokens(item) for item in data]
-    if hasattr(data, 'type') and hasattr(data, 'value'):
-        return Token(data.type, data.value)
-
 class SolveN:
     def __init__(self, expr, angleUnit, generator, precision=3):
         self.expr = expr #an expression that has not yet been tokenized
@@ -24,6 +18,14 @@ class SolveN:
         self.leftTokens = None
         self.rightTokens = None
         
+    def CopyTokens(self, data):
+        '''A recursive function that creates a deep copy of lexer tokens, meaning that the lexer does not need to be reinitialised
+        which would waste a lot of memory / time'''
+        if type(data) == list:
+            return [self.CopyTokens(item) for item in data]
+        if hasattr(data, 'type') and hasattr(data, 'value'):
+            return Token(data.type, data.value)
+            
     def CheckForEditingUndefined(self, **operands):
         for name, val in operands.items():
             if val is None:
@@ -70,9 +72,9 @@ class SolveN:
         and returns the difference between two sides'''
         self.CheckForEditingUndefined(leftTokens=self.leftTokens, rightTokens=self.rightTokens)
         
-        self.parser.ResetParser(CopyTokens(self.leftTokens), self.angleUnit, self.generator, variableValue)
+        self.parser.ResetParser(self.CopyTokens(self.leftTokens), self.angleUnit, self.generator, variableValue)
         left_res = self.parser.AddSub().value
-        self.parser.ResetParser(CopyTokens(self.rightTokens), self.angleUnit, self.generator, variableValue)
+        self.parser.ResetParser(self.CopyTokens(self.rightTokens), self.angleUnit, self.generator, variableValue)
         right_res = self.parser.AddSub().value
         
         return left_res - right_res
