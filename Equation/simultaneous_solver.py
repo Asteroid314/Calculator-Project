@@ -1,4 +1,4 @@
-from errors import *
+from .errors import *
 
 class LinearSystem:
     """Simultaneous linear equations with up to MAX_UNKNOWNS unknowns.

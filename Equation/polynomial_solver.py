@@ -2,6 +2,8 @@ from Calculate.float_helpers import _two_prod, _two_sum, _decompose, _scale2
 from Calculate.roots import _sqrt
 from .errors import *
 
+_TOO_WIDE = "coefficients span too wide a range, or a root exceeds the float range"
+
 def _cubic_dd(a, b, c, d, x):
     s, r = a, 0.0
     p, pe = _two_prod(s, x)

@@ -2,6 +2,7 @@ from Calculate.constants import INF
 from .polynomial_solver import _quadratic_roots, _cubic_roots
 from Calculate.float_helpers import _two_sum, _two_prod
 from .errors import *
+from .quartic import _quartic_roots
 
 class _AllReals:
     """Marker returned by solve() for the zero polynomial: every number is a 
@@ -21,7 +22,7 @@ class Polynomial:
     """
 
     __slots__ = ("degree", "coefficients")
-    MAX_DEGREE = 3
+    MAX_DEGREE = 4
 
     def __init__(self, coefficients, degree=None):
         self.coefficients = coefficients
@@ -88,7 +89,9 @@ class Polynomial:
             return self._solve_linear()
         if self.degree == 2:
             return self._solve_quadratic()
-        return self._solve_cubic()
+        if self.degree == 3:    
+            return self._solve_cubic()
+        return self._solve_quartic()
 
     def _solve_linear(self):
         c0, c1 = self.coefficients
@@ -101,6 +104,10 @@ class Polynomial:
     def _solve_cubic(self):
         d, c, b, a = (float(v) for v in self.coefficients)
         return _cubic_roots(d, c, b, a)
+
+    def _solve_quartic(self):
+        e, d, c, b, a = (float(v) for v in self.coefficients)
+        return _quartic_roots(e, d, c, b, a)
 
     @property
     def is_zero(self):
