@@ -7,7 +7,7 @@ def DisplaySettingsMenu(mode):
 
     changeInput = input("Enter 0 to do nothing, 1 to change the angle unit, 2 to change the numerical mode: ").strip()
     if changeInput == '1':
-        unit = input("Enter the new angle unit (radian or degree): ")
+        unit = input("Enter the new angle unit (radian, degree or gradian): ")
         try:
             settings.set_angle_unit(unit)
         except ValueError as error:
@@ -16,5 +16,4 @@ def DisplaySettingsMenu(mode):
         complexMode = input("Enter 'complex' for complex mode: ")
         if complexMode.strip().upper() == 'COMPLEX':
             mode = 'complex'
-            
     return mode

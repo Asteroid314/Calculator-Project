@@ -3,6 +3,11 @@ from .validation import *
 from .constants import *
 from .float_helpers import _scale2, _decompose, _pow2, _two_prod
 
+_K = float(1 << 108)
+_U51 = 1.0 / float(1 << 51)
+_U52 = 1.0 / float(1 << 52)
+_U53 = 1.0 / float(1 << 53)
+
 def _sqrt(s):
     """Requires a finite float s >= 0."""
     if s == 0.0:
@@ -21,6 +26,19 @@ def _sqrt(s):
     x = 0.5 * (1.0 + t)
     for _ in range(5):
         x = 0.5 * (x + t / x)
+    p, e = _two_prod(x, x)
+    x += ((t - p) - e) / (2.0 * x)
+    for _ in range(3):
+        p, e = _two_prod(x, x)
+        d = int((t - p) * _K) - int(e * _K)
+        hi = _U52 if x < 2.0 else _U51
+        lo = _U53 if x == 1.0 else (_U52 if x <= 2.0 else _U51)
+        if d >= int(x * hi * _K) + int(hi * hi * 0.25 * _K):
+            x += hi
+        elif d <= int(lo * lo * 0.25 * _K) - int(x * lo* _K):
+            x -= lo
+        else:
+            break
     return x * scale
 
 @REGISTRY.register("sqrt", "Square root", 1)

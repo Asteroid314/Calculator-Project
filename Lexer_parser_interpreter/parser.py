@@ -121,7 +121,7 @@ class Parser:
                 elif leftToken.value ==  'TAN':
                     toBePassed.value = REGISTRY.execute("tangent", toBePassed.value)
                 elif leftToken.value == 'ARCSINE':
-                    toBePassed.value = self.DecideAngleUnit("arcsine", "radian", toBePassed.value)
+                    toBePassed.value = REGISTRY.execute("arcsine", toBePassed.value)
                 elif leftToken.value == 'ABS':
                     toBePassed.value = REGISTRY.execute("absolute", toBePassed.value)
                 elif leftToken.value == 'CEIL':
