@@ -49,7 +49,7 @@ def RunTerminal(message):
                 myLexer.ResetInitialise(uinput)
                 lexedTokens = myLexer.ParseText()
                 myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
-                parsedResult = myParser.AddSub()
+                parsedResult = myParser.Parse()
                 answer.store_result(parsedResult.value)
                 shown = display.format_number(parsedResult.value)
                 history.add(typed, shown)

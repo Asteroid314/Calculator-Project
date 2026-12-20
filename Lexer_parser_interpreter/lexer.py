@@ -64,9 +64,15 @@ class Lexer:
         if result in FUNCTIONS_DICT:
             return Token('FUNCTION', FUNCTIONS_DICT[result])
         else:
-            raise InvalidExpressionError("Result not in functions")
+            raise InvalidExpressionError("Unknown function or symbol: {result!r}")
         
 
+    def FollowedBy(self, characters): #is the next non-space character one of these?
+        j = self.idx
+        while j < len(self.expression) and self.expression[j] == ' ':
+            j += 1
+        return j < len(self.expression) and self.expression[j] in characters
+    
     def InterpretNumber(self): #is able to encode integers and floating points
         floating = False
         result = ''
@@ -128,6 +134,9 @@ class Lexer:
 
             if self.char in INTEGERS or (self.char == '-' and not self.tokens) or (self.char == '-' and self.tokens and (self.tokens[-1].type != 'INT') and (self.tokens[-1].type != 'VAR') and (self.tokens[-1].type != 'RPAREN')):
                 resultantToken = self.InterpretNumber()
+                if resultantToken.type in ('INT', 'FLT') and resultantToken.value < 0 and self.FollowedBy('^!'):
+                    self.tokens.append(Token('NEGATE', -1))
+                    resultantToken.value = 0 - resultantToken.value
                 if resultantToken.type != 'WHITELIST':
                     self.tokens.append(resultantToken)
 
