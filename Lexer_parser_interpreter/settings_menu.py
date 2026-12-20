@@ -7,9 +7,11 @@ def DisplaySettingsMenu(mode):
     print("Current numerical mode:", mode)
     print("Current number format:", settings.number_format)
     print("Current decimal places:", settings.decimal_places, "(used by fixed and scientific)")
+    print("Current debug mode:", "on" if settings.debug else "off")
 
     changeInput = input("Enter 0 to do nothing, 1 to change the angle unit, 2 to change the numerical mode, "
-                        "3 to change the number format, 4 to change the decimal places: ").strip()
+                        "3 to change the number format, 4 to change the decimal places, "
+                        "5 to turn debug mode on or off: ").strip()
     if changeInput == '1':
         unit = input("Enter the new angle unit (radian, degree or gradian): ")
         try:
@@ -30,6 +32,14 @@ def DisplaySettingsMenu(mode):
         places = input("Enter the number of decimal places (0 to " + str(settings.MAX_DECIMAL_PLACES) + "): ")
         try:
             settings.set_decimal_places(places)
+            if settings.number_format == "auto":
+                settings.set_number_format("fixed")
+                print("Number format changed to fixed so the decimal places apply.")
+        except ValueError as error:
+            print(error)
+    elif changeInput == '5':
+        try:
+            settings.set_debug(input("Enter 'on' or 'off': "))
         except ValueError as error:
             print(error)
     return mode

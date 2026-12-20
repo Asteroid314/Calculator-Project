@@ -2,6 +2,8 @@ from .errors import *
 from .lexer import *
 from Calculate.registry import REGISTRY
 
+MULTI_ARGUMENT = {'CHOOSE': 'choose', 'PERM': 'permutation', 'HCF': 'hcf', 'LCM': 'lcm'}
+
 class Parser:
     def __init__(self):
         self.idx = 0
@@ -67,7 +69,7 @@ class Parser:
             self.EatToken("NEGATE")
             
         elif curr_token.type != 'LPAREN':
-            raise InvalidExpressionError("The expression is invalid at index: ", self.idx)
+            raise InvalidExpressionError(f"The expression is invalid at index: {self.idx}")
         
         if (self.token.type == 'LPAREN' and curr_token.type == 'NEGATE' or curr_token.type == 'LPAREN'): #one of two possibilities, -() or ()
             if curr_token.type == 'NEGATE':
@@ -132,20 +134,19 @@ class Parser:
                     toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
                 elif leftToken.value == 'CBRT':
                     toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
-                elif leftToken.value == 'LOG':
+                elif leftToken.value in ('LOG', 'LN'):
                     toBePassed.value = REGISTRY.execute("log", toBePassed.value)
+                elif leftToken.value in MULTI_ARGUMENT:
+                    toBePassed.value = REGISTRY.execute(MULTI_ARGUMENT[leftToken.value], toBePassed.value)
                 elif leftToken.value == 'RANDOM': #random wihout setting the seed, just a maximum value
                     toBePassed.value = REGISTRY.execute("output_random", toBePassed.value, self.generator)
 
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
-                if leftToken.value == 'LOG':
-                    if toBePassed.ReturnArrayLen() == 2: #correct for log
-                        toBePassed = self.DecideRes(REGISTRY.execute("log", toBePassed.AccessIndex(0), toBePassed.AccessIndex(1)))
-                elif leftToken.value == 'HCF':
-                    toBePassed = self.DecideRes(REGISTRY.execute("hcf", *[v.value for v in toBePassed.getValueArray()]))
-                elif leftToken.value == 'LCM':
-                    toBePassed = self.DecideRes(REGISTRY.execute("lcm", *[v.value for v in toBePassed.getValueArray()]))
-                    
+                name = 'log' if leftToken.value == 'LOG' else MULTI_ARGUMENT.get(leftToken.value)
+                if name is None:
+                    raise ParameterError(f"{leftToken.value.lower()} takes one argument")
+                toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()]))
+                
             if negative:
                 toBePassed.value = 0 - toBePassed.value
             return toBePassed

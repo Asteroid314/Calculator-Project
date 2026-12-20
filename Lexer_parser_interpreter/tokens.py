@@ -16,8 +16,8 @@ class ComplexToken: #a token which has a list of arguments comma seperated
         return self.valueArray
     
     def AccessIndex(self, index):
-        if 0 > index >= len(self.valueArray):
-            return ValueError("The index that you typed in is not a valid one and was out of range.")
+        if not 0 <= index < len(self.valueArray):
+            raise ValueError("The index that you typed in is not a valid one and was out of range.")
         else:
             return self.valueArray[index].value
         

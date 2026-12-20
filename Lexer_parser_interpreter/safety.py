@@ -1,0 +1,30 @@
+from . import settings
+from .errors import InvalidParenthesisError, InvalidExpressionError, EatingTokenError, ParameterError
+
+USER_ERRORS = (ValueError, TypeError, ArithmeticError, InvalidParenthesisError, 
+               InvalidExpressionError, EatingTokenError, ParameterError)
+
+
+def report_error(error):
+    """Print an exception from the main loop.
+    With debug mode on (settings.debug), the full traceback is printed as well."""
+    text = str(error) or type(error).__name__
+    if isinstance(error, RecursionError):
+        print("Error: that expression is nested too deeply.")
+    elif isinstance(error, USER_ERRORS):
+        print(f"Error: {text}")
+    else:
+        print(f"Internal error ({type(error).__name__}): {text}")
+        if not settings.debug:
+            print("Turn on debug mode in the settings to see the details.")
+    if settings.debug:
+        print("Traceback (most recent call last):")
+        frames, tb = [], error.__traceback__
+        while tb is not None:
+            frames.append(tb)
+            tb = tb.tb_next
+        for tb in frames[-15:]:
+            code = tb.tb_frame.f_code
+            print(f'  File "{code.co_filename}", line {tb.tb_lineno}, in {code.co_name}')
+        print(f"{type(error).__name__}: {text}")
+    

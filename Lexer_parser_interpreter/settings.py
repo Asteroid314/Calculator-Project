@@ -1,6 +1,7 @@
 angle_unit = "degree"
 number_format = "auto"
 decimal_places = 6
+debug = False
 MAX_DECIMAL_PLACES = 15
 
 def set_angle_unit(unit):
@@ -30,3 +31,11 @@ def set_decimal_places(places):
     if not isinstance(places, int) or isinstance(places, bool) or not 0 <= places <= MAX_DECIMAL_PLACES:
         raise ValueError(f"decimal places must be a whole number from 0 to {MAX_DECIMAL_PLACES}")
     decimal_places = places
+
+def set_debug(text):
+    """Turn debug mode on or off."""
+    global debug
+    text = text.strip().lower()
+    if text not in ("on", "off"):
+        raise ValueError("debug mode must be 'on' or 'off'")
+    debug = text == "on"

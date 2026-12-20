@@ -1,4 +1,4 @@
-from . import lexer, parser, settings, settings_menu, display, answer
+from . import lexer, parser, settings, settings_menu, display, answer, safety
 from Graphing import grapher
 from Calculate import registry
 from Equation import equationmenu
@@ -39,12 +39,11 @@ def RunTerminal(message):
         else:
             try:
                 uinput = answer.substitute_ans(uinput)
-            except ValueError as error:
-                print(error)
-                continue
-            myLexer.ResetInitialise(uinput)
-            lexedTokens = myLexer.ParseText()
-            myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
-            parsedResult = myParser.AddSub()
-            answer.store_result(parsedResult.value)
-            print(display.format_number(parsedResult.value))
+                myLexer.ResetInitialise(uinput)
+                lexedTokens = myLexer.ParseText()
+                myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
+                parsedResult = myParser.AddSub()
+                answer.store_result(parsedResult.value)
+                print(display.format_number(parsedResult.value))
+            except Exception as error:
+                safety.report_error(error)
