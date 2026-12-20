@@ -14,6 +14,7 @@ From this folder:
 |---|---|
 | an expression | calculates it |
 | `ans` | the previous result |
+| `history` | lists last 50 calculations; `!n` runs entry `n` again |
 | `help` | lists every operation or describes one |
 | `M` | menu: `C` continue, `S` settings, `E` equation solvers, `G` graphing |
 | `quit` or `exit` | leaves the calculator | 
@@ -57,7 +58,7 @@ Not working yet.
 
 | Folder | Contents |
 |---|---|
-| `Lexer_parser_interpreter/` | the terminal loop, lexer, parser, settings, `ans` |
+| `Lexer_parser_interpreter/` | the terminal loop, lexer, parser, settings, `ans`, history |
 | `Calculate/` | maths functions, registered by name in `registry.py` |
 | `Equation/` | equation solvers |
 | `Graphing/` | graphing (unfinished) |

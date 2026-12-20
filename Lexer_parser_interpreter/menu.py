@@ -1,4 +1,4 @@
-from . import lexer, parser, settings, settings_menu, display, answer, safety
+from . import lexer, parser, settings, settings_menu, display, answer, safety, history
 from Graphing import grapher
 from Calculate import registry
 from Equation import equationmenu
@@ -36,14 +36,23 @@ def RunTerminal(message):
             elif uinput.strip().lower() in ("quit", "exit"):
                 print("Goodbye.")
                 break
-                    
+
+            elif uinput.strip().lower() == "history":
+                print(history.format_entries())
+    
             else:
+                if uinput.strip().startswith("!"):
+                    uinput = history.recall(uinput.strip()[1:])
+                    print(uinput)
+                typed = uinput
                 uinput = answer.substitute_ans(uinput)
                 myLexer.ResetInitialise(uinput)
                 lexedTokens = myLexer.ParseText()
                 myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
                 parsedResult = myParser.AddSub()
                 answer.store_result(parsedResult.value)
-                print(display.format_number(parsedResult.value))
+                shown = display.format_number(parsedResult.value)
+                history.add(typed, shown)
+                print(shown)
         except Exception as error:
             safety.report_error(error)
