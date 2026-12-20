@@ -53,6 +53,8 @@ class Operation:
 
     def _expected(self):
         lo, hi = self.min_operands, self.max_operands
+        if lo == 0 and hi is None:
+            return "any number of operands"
         word = lambda k: f"{k} operand" + ("" if k == 1 else "s")
         if hi is None:
             return f"at least {word(lo)}"
@@ -95,6 +97,35 @@ class OperationRegistry:
 
     def names(self):
         return sorted(self._operations)
+
+    def help(self, name=None):
+        """Text for the help command: every operation, or the details of one."""
+        if not self._operations:
+            return "No operations are registered."
+        if name is None or not name.strip():
+            ops = self.list_operations()
+            ops.sort(key=lambda op: op.name)
+            width = max(len(op.name) for op in ops)
+            counts = [op._expected() for op in ops]
+            cwidth = max(len(c) for c in counts)
+            lines = ["Operations (type help <name> for details):"]
+            for op, count in zip(ops, counts):
+                lines.append(f"  {op.name:<{width}}  {count:<{cwidth}}  {op.description or '(no description)'}")
+            return "\n".join(lines)
+        name = name.strip()
+        if name not in self._operations and name.lower() in self._operations:
+            name = name.lower()
+        if name not in self._operations:
+            near = [n for n in self.names() if name.lower() in n.lower() or n.lower() in name.lower()]
+            hint = "Did you mean: " + ", ".join(near) + "?" if near else "Type help to list the operations."
+            return f"Unknown operation {name!r}. {hint}"
+        op = self._operations[name]
+        lines = [f"{op.name}: {op._expected()}", f"  {op.description or '(no description)'}"]
+        extra = [line.strip() for line in (op.function.__doc__ or "").strip().splitlines()]
+        if extra and extra[0] == op.description:
+            extra = extra[1:]
+        lines.extend("  " + line if line else "" for line in extra)
+        return "\n".join(lines).rstrip()
 
     def __contains__(self, name):
         return name in self._operations

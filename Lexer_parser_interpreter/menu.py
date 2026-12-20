@@ -24,6 +24,9 @@ def RunTerminal(message):
                 mode = settings_menu.DisplaySettingsMenu(mode)
             elif menuInput == 'E':
                 equationmenu.initialise(settings.angle_unit, generation)
+        
+        elif uinput.strip().lower() == "help" or uinput.strip().lower().startswith("help "):
+            print(registry.REGISTRY.help(uinput.strip()[4:]))
                 
         else:
             myLexer.ResetInitialise(uinput)
