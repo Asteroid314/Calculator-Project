@@ -151,9 +151,21 @@ class Parser:
                 toBePassed.value = 0 - toBePassed.value
             return toBePassed
         
-        return leftToken   
+        return leftToken
+
+    def Parse(self):
+        '''Parses a whole line.'''
+        result = self.AddSub()
+        if self.token.type != 'EOL':
+            raise InvalidExpressionError("Unexpected input after a complete expression")
+        return result
 
     def Power(self):
+        if self.token.type == 'NEGATE':
+            self.EatToken('NEGATE')
+            result = self.Power()
+            result.value = 0 - result.value
+            return result
         leftToken = self.FunctionsParsing()
         
         if self.token.type == 'FACT' and leftToken.type == 'INT':

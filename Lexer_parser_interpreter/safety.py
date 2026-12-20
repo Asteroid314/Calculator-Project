@@ -1,8 +1,9 @@
 from . import settings
 from .errors import InvalidParenthesisError, InvalidExpressionError, EatingTokenError, ParameterError
+from Equation.errors import MalformationError, UndefinedError
 
 USER_ERRORS = (ValueError, TypeError, ArithmeticError, InvalidParenthesisError, 
-               InvalidExpressionError, EatingTokenError, ParameterError)
+               InvalidExpressionError, EatingTokenError, ParameterError, MalformationError, UndefinedError)
 
 
 def report_error(error):
