@@ -2,6 +2,7 @@
 PI = 3.141592653589793
 E = 2.718281828459045
 CLIVE = 676767
+INF = float("inf")
 
 # Logarithm-related constants 
 LN2_HI = 6.93147180369123816490e-01
