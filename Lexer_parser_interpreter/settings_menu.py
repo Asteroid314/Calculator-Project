@@ -1,11 +1,15 @@
 from . import settings
 
 def DisplaySettingsMenu(mode):
+    """Show and change the settings. Returns the (possibly new) numerical mode."""
     print('   SETTINGS\n--------------')
-    print("Current angle unit: ", settings.angle_unit)
-    print("Current numerical mode: ", mode)
+    print("Current angle unit:", settings.angle_unit)
+    print("Current numerical mode:", mode)
+    print("Current number format:", settings.number_format)
+    print("Current decimal places:", settings.decimal_places, "(used by fixed and scientific)")
 
-    changeInput = input("Enter 0 to do nothing, 1 to change the angle unit, 2 to change the numerical mode: ").strip()
+    changeInput = input("Enter 0 to do nothing, 1 to change the angle unit, 2 to change the numerical mode, "
+                        "3 to change the number format, 4 to change the decimal places: ").strip()
     if changeInput == '1':
         unit = input("Enter the new angle unit (radian, degree or gradian): ")
         try:
@@ -16,4 +20,16 @@ def DisplaySettingsMenu(mode):
         complexMode = input("Enter 'complex' for complex mode: ")
         if complexMode.strip().upper() == 'COMPLEX':
             mode = 'complex'
+    elif changeInput == '3':
+        name = input("Enter the new number format (auto, fixed or scientific):")
+        try:
+            settings.set_number_format(name)
+        except ValueError as error:
+            print(error)
+    elif changeInput == '4':
+        places = input("Enter the number of decimal places (0 to " + str(settings.MAX_DECIMAL_PLACES) + "): ")
+        try:
+            settings.set_decimal_places(places)
+        except ValueError as error:
+            print(error)
     return mode

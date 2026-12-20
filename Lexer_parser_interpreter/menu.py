@@ -1,4 +1,4 @@
-from . import lexer, parser, settings, settings_menu
+from . import lexer, parser, settings, settings_menu, display, answer
 from Graphing import grapher
 from Calculate import registry
 from Equation import equationmenu
@@ -13,7 +13,11 @@ def RunTerminal(message):
     print(message)
     
     while True:
-        uinput = input('> ')
+        try:
+            uinput = input('> ')
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
         if uinput == 'M': #a menu call has been made, no point to even start lexing
             menuInput = input("You have entered the menu, type C to start calculating again, type G to enter graphing mode, S for settings, E for equation solvers: ")
             if menuInput == 'C':
@@ -27,10 +31,20 @@ def RunTerminal(message):
         
         elif uinput.strip().lower() == "help" or uinput.strip().lower().startswith("help "):
             print(registry.REGISTRY.help(uinput.strip()[4:]))
+
+        elif uinput.strip().lower() in ("quit", "exit"):
+            print("Goodbye.")
+            break
                 
         else:
+            try:
+                uinput = answer.substitute_ans(uinput)
+            except ValueError as error:
+                print(error)
+                continue
             myLexer.ResetInitialise(uinput)
             lexedTokens = myLexer.ParseText()
             myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
             parsedResult = myParser.AddSub()
-            print(parsedResult.value)
+            answer.store_result(parsedResult.value)
+            print(display.format_number(parsedResult.value))
