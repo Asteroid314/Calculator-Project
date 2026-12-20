@@ -16,6 +16,7 @@ def DisplaySettingsMenu(mode):
         unit = input("Enter the new angle unit (radian, degree or gradian): ")
         try:
             settings.set_angle_unit(unit)
+            settings.save()
         except ValueError as error:
             print(error)
     elif changeInput == '2':
@@ -26,6 +27,7 @@ def DisplaySettingsMenu(mode):
         name = input("Enter the new number format (auto, fixed or scientific):")
         try:
             settings.set_number_format(name)
+            settings.save()
         except ValueError as error:
             print(error)
     elif changeInput == '4':
@@ -35,11 +37,13 @@ def DisplaySettingsMenu(mode):
             if settings.number_format == "auto":
                 settings.set_number_format("fixed")
                 print("Number format changed to fixed so the decimal places apply.")
+                settings.save()
         except ValueError as error:
             print(error)
     elif changeInput == '5':
         try:
             settings.set_debug(input("Enter 'on' or 'off': "))
+            settings.save()
         except ValueError as error:
             print(error)
     return mode

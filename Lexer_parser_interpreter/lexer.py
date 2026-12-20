@@ -64,7 +64,7 @@ class Lexer:
         if result in FUNCTIONS_DICT:
             return Token('FUNCTION', FUNCTIONS_DICT[result])
         else:
-            raise InvalidExpressionError("Unknown function or symbol: {result!r}")
+            raise InvalidExpressionError(f"Unknown function or symbol: {result!r}")
         
 
     def FollowedBy(self, characters): #is the next non-space character one of these?

@@ -4,7 +4,7 @@ from Calculate import registry
 from Equation import equationmenu
 
 def RunTerminal(message):
-    settings.set_angle_unit("degree") #defaults to this
+    settings.load()
     mode = 'normal'
     generation = registry.REGISTRY.execute("new_generation")
     myLexer = lexer.Lexer()

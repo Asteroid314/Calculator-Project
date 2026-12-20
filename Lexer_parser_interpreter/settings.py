@@ -39,3 +39,38 @@ def set_debug(text):
     if text not in ("on", "off"):
         raise ValueError("debug mode must be 'on' or 'off'")
     debug = text == "on"
+
+
+FILE = "settings.cfg" # saved in the folder the calculator is run from
+
+def save():
+    """Write the settings to FILE so the next run starts with them."""
+    lines = ["angle_unit=" + angle_unit,
+             "number_format=" + number_format, 
+             "decimal_places=" + str(decimal_places), 
+             "debug=" + ("on" if debug else "off")]
+    try:
+        with open(FILE, "w") as file:
+            file.write("\n".join(lines) + "\n")
+    except OSError as error:
+        print(f"(settings could not be saved: {error})")
+
+def load():
+    """Read the settings from FILE. A missing file, unknown line or bad value is skipped, 
+    so that setting keeps its default."""
+    setters = {"angle_unit": set_angle_unit, "number_format": set_number_format, 
+               "decimal_places": set_decimal_places, "debug": set_debug}
+    try:
+        with open(FILE) as file:
+            lines = file.read().splitlines()
+    except (OSError, ValueError):
+        return
+    for line in lines:
+        name, _, value = line.partition("=")
+        setter = setters.get(name.strip())
+        if setter is None:
+            continue
+        try:
+            setter(value)
+        except ValueError:
+            pass
