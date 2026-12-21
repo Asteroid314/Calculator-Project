@@ -18,6 +18,7 @@ def RunTerminal(message):
         except (EOFError, KeyboardInterrupt):
             print()
             break
+        parsedLine = None
         try:
             if uinput == 'M': #a menu call has been made, no point to even start lexing
                 menuInput = input("You have entered the menu, type C to start calculating again, type G to enter graphing mode, S for settings, E for equation solvers: ")
@@ -46,6 +47,7 @@ def RunTerminal(message):
                     print(uinput)
                 typed = uinput
                 uinput = answer.substitute_ans(uinput)
+                parsedLine = uinput
                 myLexer.ResetInitialise(uinput)
                 lexedTokens = myLexer.ParseText()
                 myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
@@ -55,4 +57,4 @@ def RunTerminal(message):
                 history.add(typed, shown)
                 print(shown)
         except Exception as error:
-            safety.report_error(error)
+            safety.report_error(error, parsedLine)

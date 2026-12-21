@@ -26,7 +26,7 @@ class Lexer:
 
     def InterpretOperation(self) -> Token: #encodes an operation based on its type
         if self.char not in ARITHMETIC_OPERATORS:
-            raise InvalidExpressionError("This character is not in the available syntax") #should not occur
+            raise InvalidExpressionError("This character is not in the available syntax", self.idx) #should not occur
         else:
             originalChar = self.char
             self.IncrementCharacter() #causes an incrementation so that the new character is the current
@@ -55,6 +55,7 @@ class Lexer:
                 self.tokens.append(Token('MUL', '*'))
             
         result = ''
+        start = self.idx
         while (self.char in ALPHABET) and (self.idx < len(self.expression)):
             result += self.char
             self.IncrementCharacter()
@@ -64,9 +65,17 @@ class Lexer:
         if result in FUNCTIONS_DICT:
             return Token('FUNCTION', FUNCTIONS_DICT[result])
         else:
-            raise InvalidExpressionError(f"Unknown function or symbol: {result!r}")
+            raise InvalidExpressionError(f"Unknown function or symbol: {result!r}", start)
         
 
+    def AddToken(self, interpret): #adds the token that interpret() reads, remembering where it starts in the line
+        start, before = self.idx, len(self.tokens)
+        token = interpret()
+        token.position = start
+        for implicit in self.tokens[before:]: #an implicit multiplication added on the way
+            implicit.position = start
+        self.tokens.append(token)
+    
     def FollowedBy(self, characters): #is the next non-space character one of these?
         j = self.idx
         while j < len(self.expression) and self.expression[j] == ' ':
@@ -87,7 +96,7 @@ class Lexer:
                     floating = True
                     result += self.char
                 else:
-                    raise InvalidExpressionError("This number has incorrect syntax: two floating points") #make more specific errors
+                    raise InvalidExpressionError("This number has incorrect syntax: two floating points", self.idx) #make more specific errors
             else:
                 result += self.char
 
@@ -124,6 +133,7 @@ class Lexer:
 
     def ParseText(self): #iterates over tokens and checks for incorrect syntaxing
         balancedParenthesisCount = 0
+        openPositions = []
 
         while self.idx < len(self.expression):
 
@@ -133,42 +143,51 @@ class Lexer:
                     break
 
             if self.char in INTEGERS or (self.char == '-' and not self.tokens) or (self.char == '-' and self.tokens and (self.tokens[-1].type != 'INT') and (self.tokens[-1].type != 'VAR') and (self.tokens[-1].type != 'RPAREN')):
+                start = self.idx
                 resultantToken = self.InterpretNumber()
                 if resultantToken.type in ('INT', 'FLT') and resultantToken.value < 0 and self.FollowedBy('^!'):
-                    self.tokens.append(Token('NEGATE', -1))
+                    negate = Token('NEGATE', -1)
+                    negate.position = start
+                    self.tokens.append(negate)
                     resultantToken.value = 0 - resultantToken.value
                 if resultantToken.type != 'WHITELIST':
+                    resultantToken.position = start
                     self.tokens.append(resultantToken)
 
             if self.char in ARITHMETIC_OPERATORS:
-                self.tokens.append(self.InterpretOperation())
+                self.AddToken(self.InterpretOperation)
 
             if self.char in ALPHABET:
-                self.tokens.append(self.InterpretFunction())
+                self.AddToken(self.InterpretFunction)
                 
             if self.char in VARIABLES:
-                self.tokens.append(self.InterpretVariable())
+                self.AddToken(self.InterpretVariable)
 
             if self.char in BRACKETS:
                 if self.char == '(':
                     balancedParenthesisCount += 1
+                    openPositions.append(self.idx)
                 else:
                     balancedParenthesisCount -= 1
+                    if openPositions:
+                        openPositions.pop()
 
                 if balancedParenthesisCount < 0: #caused by more than one right bracket without a left before it
-                    raise InvalidParenthesisError("The parenthesis are ordered incorrectly.")
-                self.tokens.append(self.InterpretBrackets())
+                    raise InvalidParenthesisError("The parenthesis are ordered incorrectly.", self.idx)
+                self.AddToken(self.InterpretBrackets)
 
             if self.char not in ARITHMETIC_OPERATORS and self.char not in INTEGERS and self.char not in BRACKETS and self.char not in WHITELISTED and self.char not in ALPHABET and self.char not in VARIABLES: #this should not occur, however there will be more debug added later
-                raise InvalidExpressionError(f"This character is not in the available syntax: {self.char}")
+                raise InvalidExpressionError(f"This character is not in the available syntax: {self.char}", self.idx)
 
 
         #this part of the lexer does simple debugging based on incorrect brackets
         if balancedParenthesisCount != 0:
-            raise InvalidParenthesisError("The parenthesis do not cancel out")
+            raise InvalidParenthesisError("The parenthesis do not cancel out", openPositions[-1])
 
         #add an EOL (End of line) token on the end of the lexed token output
-        self.tokens.append(Token('EOL', '-1'))
+        endToken = Token('EOL', '-1')
+        endToken.position = len(self.expression)        
+        self.tokens.append(endToken)
         
         return self.tokens
 

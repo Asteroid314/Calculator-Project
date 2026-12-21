@@ -27,7 +27,7 @@ class Parser:
         if self.token.type == tokenType: #therefore it is correct
             self.IncrementCharacter()
         else:
-            raise EatingTokenError(f"The token type you are inputting does not match the current token type: inputted type {tokenType}, correct type {self.token.type}")
+            raise EatingTokenError(f"The token type you are inputting does not match the current token type: inputted type {tokenType}, correct type {self.token.type}", self.token.position)
         
     def DecideRes(self, var): 
         '''Takes in a value and returns the correct token. This is useful for later processing as integers may be considered floating point
@@ -69,7 +69,9 @@ class Parser:
             self.EatToken("NEGATE")
             
         elif curr_token.type != 'LPAREN':
-            raise InvalidExpressionError(f"The expression is invalid at index: {self.idx}")
+            if curr_token.type == 'EOL':
+                raise InvalidExpressionError("The expression ends unexpectedly", curr_token.position)
+            raise InvalidExpressionError("The expresssion is invalid here", curr_token.position)
         
         if (self.token.type == 'LPAREN' and curr_token.type == 'NEGATE' or curr_token.type == 'LPAREN'): #one of two possibilities, -() or ()
             if curr_token.type == 'NEGATE':
@@ -112,7 +114,7 @@ class Parser:
         
         if leftToken.type == 'FUNCTION':
             if self.token.type != 'LPAREN': #all of these functions NEED a left parenthesis after the function, so should error if this is not met.
-                raise InvalidExpressionError("There are no brackets after the function!")
+                raise InvalidExpressionError("There are no brackets after the function!", self.token.position)
             toBePassed = self.Factor() #as there will be a bracketed expression in it
             
             if isinstance(toBePassed, Token): #this must be optimized later
@@ -144,7 +146,7 @@ class Parser:
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 name = 'log' if leftToken.value == 'LOG' else MULTI_ARGUMENT.get(leftToken.value)
                 if name is None:
-                    raise ParameterError(f"{leftToken.value.lower()} takes one argument")
+                    raise ParameterError(f"{leftToken.value.lower()} takes one argument", leftToken.position)
                 toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()]))
                 
             if negative:
@@ -157,7 +159,7 @@ class Parser:
         '''Parses a whole line.'''
         result = self.AddSub()
         if self.token.type != 'EOL':
-            raise InvalidExpressionError("Unexpected input after a complete expression")
+            raise InvalidExpressionError("Unexpected input after a complete expression", self.token.position)
         return result
 
     def Power(self):

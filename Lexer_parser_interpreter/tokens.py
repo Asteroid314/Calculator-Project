@@ -1,4 +1,6 @@
 class Token:
+    position = None #index in the typed line where this token starts (set by the lexer)
+    
     def __init__(self, type, value):
         self.type = type
         self.value = value
