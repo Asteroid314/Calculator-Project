@@ -43,6 +43,7 @@ Numbers are typed in plain form (not standard form).
 - Number format: auto, fixed or scientific
 - Decimal places (0 to 15). Setting this while on auto switches to fixed
 - Debug mode: shows full error trace when something goes wrong
+- Numerical mode: normal (default) or complex. It is not saved between runs.
 
 ## Equation solvers (`M`, then `E`)
 

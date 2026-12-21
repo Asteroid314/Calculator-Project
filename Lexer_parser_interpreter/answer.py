@@ -1,10 +1,16 @@
+from Calculate.complex import Complex
+
 _last = None
 
 
 def store_result(value):
-    """Remember value as ans if it is a finite real number; anything else (an error, text, 
+    """Remember value as ans if it is a finite real or complex number; anything else (an error, text, 
     a complex number, nan, infinity) leaves the previous ans in place."""
     global _last
+    if isinstance(value, Complex):
+        if value.Re - value.Re == 0 and value.Im - value.Im == 0:
+            _last = value
+        return
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return
     if isinstance(value, float) and value - value != 0.0:
@@ -29,6 +35,12 @@ def _plain(x):
         return sign + digits + "0" * (point - len(digits)) + ".0"
     return sign + digits[:point] + "." + digits[point:]
 
+def _text(x):
+    """x as text with no exponent; a complex number is written like 3+4i."""
+    if isinstance(x, Complex):
+        return _plain(x.Re) + ("-" if x.Im < 0 else "+") + _plain(abs(x.Im)) + "i"
+    return _plain(x)
+
 def substitute_ans(text):
     """Replace each whole word "ans" (any capitalisation) in text by the previous result in 
     brackets. Raises ValueError if there is no previous result."""
@@ -39,7 +51,7 @@ def substitute_ans(text):
         if text[i:i + 3].lower() == "ans" and before_ok and after_ok:
             if _last is None:
                 raise ValueError("there is no previous result yet")
-            out.append("(" + _plain(_last) + ")")
+            out.append("(" + _text(_last) + ")")
             i += 3
         else:
             out.append(text[i])

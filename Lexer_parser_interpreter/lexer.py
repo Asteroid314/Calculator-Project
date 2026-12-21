@@ -9,6 +9,7 @@ class Lexer:
         self.char = None
         self.tokens = []
         self.variableSetValue = 0
+        self.complexMode = False #when True, i is the imaginary unit
 
     def SetExpression(self, expr):
         if len(expr) == 0: #empty input
@@ -51,7 +52,7 @@ class Lexer:
     def InterpretFunction(self):
         if self.idx > 0 and len(self.tokens) > 0:
             lastToken = self.tokens[-1] #useful for finding implicit multpilication
-            if lastToken.type == 'INT' or lastToken.type == 'RPAREN': #implicit multiplication
+            if lastToken.type in ('INT', 'FLT', 'RPAREN'): #implicit multiplication
                 self.tokens.append(Token('MUL', '*'))
             
         result = ''
@@ -59,6 +60,9 @@ class Lexer:
         while (self.char in ALPHABET) and (self.idx < len(self.expression)):
             result += self.char
             self.IncrementCharacter()
+
+        if self.complexMode and result == 'i':
+            return Token('IMAG', 'i')
 
         #this runs if a successful thing is found
         
@@ -191,7 +195,7 @@ class Lexer:
         
         return self.tokens
 
-    def ResetInitialise(self, newExpr): #resets the lexer so that a new line is not affected by a previous one
+    def ResetInitialise(self, newExpr, complexMode=False): #resets the lexer so that a new line is not affected by a previous one
         self.expression = self.SetExpression(newExpr)
         self.idx = 0
         self.char = self.expression[self.idx]

@@ -20,9 +20,11 @@ def DisplaySettingsMenu(mode):
         except ValueError as error:
             print(error)
     elif changeInput == '2':
-        complexMode = input("Enter 'complex' for complex mode: ")
-        if complexMode.strip().upper() == 'COMPLEX':
-            mode = 'complex'
+        newMode = input("Enter 'normal' or 'complex': ").strip().lower()
+        if newMode in ('normal', 'complex'):
+            mode = newMode
+        else:
+            print("the numerical mode must be 'normal' or 'complex'")
     elif changeInput == '3':
         name = input("Enter the new number format (auto, fixed or scientific):")
         try:

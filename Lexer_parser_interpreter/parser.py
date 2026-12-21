@@ -1,8 +1,21 @@
 from .errors import *
 from .lexer import *
 from Calculate.registry import REGISTRY
+from Calculate.complex import Complex
 
 MULTI_ARGUMENT = {'CHOOSE': 'choose', 'PERM': 'permutation', 'HCF': 'hcf', 'LCM': 'lcm'}
+
+#the registry operation used instead when a value is complex
+COMPLEX_OPERATIONS = {'add': 'complex_add', 'subtract': 'complex_subtract', 'multiply': 'complex_multiply', 
+                      'divide': 'complex_divide', 'power': 'complex_power'}
+OPERATOR_SYMBOLS = {'modulus': '%', 'int_divide': '//'}
+COMPLEX_FUNCTIONS = {'CONJ': 'complex_conjugate', 'RE': 'complex_real', 'IM': 'complex_imaginary', 'ABS': 'complex_absolute'}
+
+def Negate(value):
+    '''Minus the value, which may be complex.'''
+    if isinstance(value, Complex):
+        return Complex(0 - value.Re, 0 - value.Im)
+    return 0 - value
 
 class Parser:
     def __init__(self):
@@ -13,6 +26,7 @@ class Parser:
         self.randomGenerator = None
         self.generator = None
         self.variableVal = None
+        self.complexMode = False
 
     def IncrementCharacter(self):
         '''Increments the index and corresponding character'''
@@ -28,7 +42,15 @@ class Parser:
             self.IncrementCharacter()
         else:
             raise EatingTokenError(f"The token type you are inputting does not match the current token type: inputted type {tokenType}, correct type {self.token.type}", self.token.position)
-        
+
+    def Operate(self, name, left, right):
+        '''Runs a registry operation on two values, using the complex version if either value is complex.'''
+        if isinstance(left, Complex) or isinstance(right, Complex):
+            if name not in COMPLEX_OPERATIONS:
+                raise ValueError(f"the {OPERATOR_SYMBOLS[name]} operator does not support complex numbers")
+            name = COMPLEX_OPERATIONS[name]
+        return REGISTRY.execute(name, left, right)
+
     def DecideRes(self, var): 
         '''Takes in a value and returns the correct token. This is useful for later processing as integers may be considered floating point
         causing them to break'''
@@ -65,13 +87,17 @@ class Parser:
             self.EatToken("VAR")
             return self.DecideRes(self.variableVal)
             
+        elif curr_token.type == 'IMAG':
+            self.EatToken("IMAG")
+            return Token('CPX', Complex(0, 1))
+        
         elif curr_token.type == 'NEGATE':
             self.EatToken("NEGATE")
             
         elif curr_token.type != 'LPAREN':
             if curr_token.type == 'EOL':
                 raise InvalidExpressionError("The expression ends unexpectedly", curr_token.position)
-            raise InvalidExpressionError("The expresssion is invalid here", curr_token.position)
+            raise InvalidExpressionError("The expression is invalid here", curr_token.position)
         
         if (self.token.type == 'LPAREN' and curr_token.type == 'NEGATE' or curr_token.type == 'LPAREN'): #one of two possibilities, -() or ()
             if curr_token.type == 'NEGATE':
@@ -82,7 +108,7 @@ class Parser:
             
             result = self.AddSub()
             if negative:
-                result.value = 0 - result.value #negating the value
+                result.value = Negate(result.value) #negating the value
             
             complexT = ComplexToken()
             complexT.PushArgumentToStack(result)
@@ -107,6 +133,8 @@ class Parser:
         
         negative = False
         leftToken = self.Factor()
+        if isinstance(leftToken, ComplexToken): #a bracket holding commas, with no function in front of it
+            raise ParameterError("values separated by commas must come after a function, for example c(5, 2)")
         
         if leftToken.type == 'NEGATE' and self.token.type == 'FUNCTION': #we are checking for a negate token before a function, which just negates the output val
             negative = True
@@ -118,6 +146,12 @@ class Parser:
             toBePassed = self.Factor() #as there will be a bracketed expression in it
             
             if isinstance(toBePassed, Token): #this must be optimized later
+                if isinstance(toBePassed.value, Complex):
+                    if leftToken.value not in COMPLEX_FUNCTIONS:
+                        raise ParameterError(f"{leftToken.value.lower()} does not support complex numbers", leftToken.position)
+                    toBePassed.value = REGISTRY.execute(COMPLEX_FUNCTIONS[leftToken.value], toBePassed.value)
+                elif leftToken.value in ('CONJ', 'RE', 'IM'): #these also accept real numbers
+                    toBePassed.value = REGISTRY.execute(COMPLEX_FUNCTIONS[leftToken.value], toBePassed.value)
                 if leftToken.value == 'SIN':
                     toBePassed.value = REGISTRY.execute("sine", toBePassed.value)
                 elif leftToken.value == 'COS':
@@ -133,7 +167,10 @@ class Parser:
                 elif leftToken.value == 'FLOOR':
                     toBePassed.value = REGISTRY.execute("floor", toBePassed.value)
                 elif leftToken.value == 'SQRT':
-                    toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
+                    if self.complexMode and toBePassed.value < 0: #only in complex mode
+                        toBePassed.value = REGISTRY.execute("complex_sqrt_negative", toBePassed.value)
+                    else:
+                        toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
                 elif leftToken.value == 'CBRT':
                     toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
                 elif leftToken.value in ('LOG', 'LN'):
@@ -144,13 +181,15 @@ class Parser:
                     toBePassed.value = REGISTRY.execute("output_random", toBePassed.value, self.generator)
 
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
+                if any(isinstance(v.value, Complex) for v in toBePassed.getValueArray()):
+                    raise ParameterError(f"{leftToken.value.lower()} does not support complex numbers", leftToken.position)
                 name = 'log' if leftToken.value == 'LOG' else MULTI_ARGUMENT.get(leftToken.value)
                 if name is None:
                     raise ParameterError(f"{leftToken.value.lower()} takes one argument", leftToken.position)
                 toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()]))
                 
             if negative:
-                toBePassed.value = 0 - toBePassed.value
+                toBePassed.value = Negate(toBePassed.value)
             return toBePassed
         
         return leftToken
@@ -166,10 +205,12 @@ class Parser:
         if self.token.type == 'NEGATE':
             self.EatToken('NEGATE')
             result = self.Power()
-            result.value = 0 - result.value
+            result.value = Negate(result.value)
             return result
         leftToken = self.FunctionsParsing()
         
+        if self.token.type == 'FACT' and isinstance(leftToken.value, Complex):
+            raise ParameterError("factorial does not support complex numbers", self.token.position)
         if self.token.type == 'FACT' and leftToken.type == 'INT':
             leftToken.value = REGISTRY.execute("factorial", leftToken.value)
             self.EatToken('FACT')
@@ -222,7 +263,7 @@ class Parser:
 
         return leftToken
 
-    def ResetParser(self, newTokensArray, newAngleUnit, generatorObject, newVariableVal):
+    def ResetParser(self, newTokensArray, newAngleUnit, generatorObject, newVariableVal, complexMode=False):
         '''Resets the parser. Useful for when a parser object is used several times.'''
         self.idx = 0
         self.tokensArray : list = newTokensArray
@@ -230,3 +271,4 @@ class Parser:
         self.angleUnit : str = newAngleUnit
         self.generator = generatorObject
         self.variableVal = newVariableVal
+        self.complexMode = complexMode

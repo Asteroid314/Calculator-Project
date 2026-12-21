@@ -48,9 +48,9 @@ def RunTerminal(message):
                 typed = uinput
                 uinput = answer.substitute_ans(uinput)
                 parsedLine = uinput
-                myLexer.ResetInitialise(uinput)
+                myLexer.ResetInitialise(uinput, mode == 'complex')
                 lexedTokens = myLexer.ParseText()
-                myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0) #0 is default variable set value
+                myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0, mode == 'complex') #0 is default variable set value
                 parsedResult = myParser.Parse()
                 answer.store_result(parsedResult.value)
                 shown = display.format_number(parsedResult.value)
