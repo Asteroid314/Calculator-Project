@@ -1,0 +1,1 @@
+"""Tests for the calculator. Run them from the project folder with: python -m calculator.tests"""

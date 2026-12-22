@@ -1,4 +1,4 @@
-"""Entry point for: python -m tests"""
+"""Entry point for: python -m calculator.tests"""
 from .framework import run
 
 # Importing a test file registers its tests, so a new test file must be listed here.

@@ -1,7 +1,7 @@
 from .errors import *
 from .lexer import *
-from Calculate.registry import REGISTRY
-from Calculate.complex import Complex
+from ..Calculate.registry import REGISTRY
+from ..Calculate.complex import Complex
 
 MULTI_ARGUMENT = {'CHOOSE': 'choose', 'PERM': 'permutation', 'HCF': 'hcf', 'LCM': 'lcm'}
 

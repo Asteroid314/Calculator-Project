@@ -1,10 +1,10 @@
 """Lexer and parser: what normal calculation does."""
-from Calculate.complex import Complex
-from Calculate.registry import REGISTRY
-from Lexer_parser_interpreter import settings
-from Lexer_parser_interpreter.errors import InvalidExpressionError, InvalidParenthesisError, ParameterError
-from Lexer_parser_interpreter.lexer import Lexer
-from Lexer_parser_interpreter.parser import Parser
+from ..Calculate.complex import Complex
+from ..Calculate.registry import REGISTRY
+from ..Lexer_parser_interpreter import settings
+from ..Lexer_parser_interpreter.errors import InvalidExpressionError, InvalidParenthesisError, ParameterError
+from ..Lexer_parser_interpreter.lexer import Lexer
+from ..Lexer_parser_interpreter.parser import Parser
 
 from .framework import test, known_failure, check, check_equal, check_close, check_raises
 

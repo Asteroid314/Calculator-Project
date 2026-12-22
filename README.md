@@ -6,7 +6,7 @@ Calculation Logic and Intelligent Value Engine: terminal calculator including le
 
 From this folder:
 
-    python main.py
+    python -m calculator
 
 ## Commands
 
@@ -59,16 +59,17 @@ Not working yet.
 
 | Folder | Contents |
 |---|---|
-| `Lexer_parser_interpreter/` | the terminal loop, lexer, parser, settings, `ans`, history |
-| `Calculate/` | maths functions, registered by name in `registry.py` |
-| `Equation/` | equation solvers |
-| `Graphing/` | graphing (unfinished) |
+| `calculator/Lexer_parser_interpreter/` | the terminal loop, lexer, parser, settings, `ans`, history |
+| `calculator/Calculate/` | maths functions, registered by name in `registry.py` |
+| `calculator/Equation/` | equation solvers |
+| `calculator/Graphing/` | graphing (unfinished) |
+| `calculator/tests/` | tests |
 
 ## Tests
 
 From this folder:
 
-    python -m tests
+    python -m calculator.tests
 
 A test marked `@known_failure` states the correct answer for a bug that is not fixed yet. It does not
-make the run fail. Once the run reports it as newly passing, remove the mark. To add a test file, also list it in `tests/__main__.py`.
+make the run fail. Once the run reports it as newly passing, remove the mark. To add a test file, also list it in `calculator/tests/__main__.py`.

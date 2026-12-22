@@ -1,5 +1,5 @@
-from Lexer_parser_interpreter import lexer
-from Lexer_parser_interpreter import parser
+from ..Lexer_parser_interpreter import lexer
+from ..Lexer_parser_interpreter import parser
 
 def create_y_vals(angleUnit):
     expression = input("Please enter the equation you would like to graph, using 'X' as the variable: ")

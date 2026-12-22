@@ -1,7 +1,7 @@
 from . import lexer, parser, settings, settings_menu, display, answer, safety, history
-from Graphing import grapher
-from Calculate import registry
-from Equation import equationmenu
+from ..Graphing import grapher
+from ..Calculate import registry
+from ..Equation import equationmenu
 
 def RunTerminal(message):
     settings.load()

@@ -1,6 +1,6 @@
 """Simultaneous linear equations. Each row is the coefficients, then the constant."""
-from Equation.errors import NoSolutionError, InfiniteSolutionsError
-from Equation.simultaneous_solver import LinearSystem
+from ..Equation.errors import NoSolutionError, InfiniteSolutionsError
+from ..Equation.simultaneous_solver import LinearSystem
 
 from .framework import test, check_equal, check_close, check_raises
 

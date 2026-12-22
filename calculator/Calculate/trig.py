@@ -4,7 +4,7 @@ from .float_helpers import _split, _two_prod
 from .roots import _sqrt
 from .constants import (INV_PIO2, PIO2_1, PIO2_2, PIO2_3, PIO2_3T, 
                         RAD_HI, RAD_LO, GRAD_HI, GRAD_LO)
-from Lexer_parser_interpreter import settings
+from ..Lexer_parser_interpreter import settings
 
 _S = (-0.16666666666666666, 0.008333333333333333, -0.0001984126984126984,
       2.7557319223985893e-06, -2.505210838544172e-08, 1.6059043836821613e-10,

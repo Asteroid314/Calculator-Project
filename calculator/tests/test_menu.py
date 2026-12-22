@@ -1,6 +1,6 @@
 """The terminal and the equation menu, driven by scripted input."""
-from Equation import equationmenu
-from Lexer_parser_interpreter import answer, history, menu, safety, settings, settings_menu
+from ..Equation import equationmenu
+from ..Lexer_parser_interpreter import answer, history, menu, safety, settings, settings_menu
 
 from .framework import test, known_failure, check
 

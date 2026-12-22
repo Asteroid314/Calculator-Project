@@ -1,6 +1,6 @@
-from Lexer_parser_interpreter.lexer import Lexer
-from Lexer_parser_interpreter.parser import Parser
-from Lexer_parser_interpreter.tokens import *
+from ..Lexer_parser_interpreter.lexer import Lexer
+from ..Lexer_parser_interpreter.parser import Parser
+from ..Lexer_parser_interpreter.tokens import *
 from .errors import *
 
 class SolveN:

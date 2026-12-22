@@ -5,7 +5,7 @@
             "name": "Run Calculator Main",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/main.py",
+            "module": "calculator",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
         }

@@ -1,4 +1,4 @@
-from Lexer_parser_interpreter import lexer, parser
+from ..Lexer_parser_interpreter import lexer, parser
 
 class NumericalDifferentiator:
     '''This class takes an expression with a known value of X and calculates the derivative as well as turning points.

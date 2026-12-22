@@ -1,7 +1,7 @@
 """SolveN: equations written in X."""
-from Equation.errors import MalformationError, UndefinedError
-from Equation.solveN import SolveN
-from Lexer_parser_interpreter.errors import InvalidExpressionError
+from ..Equation.errors import MalformationError, UndefinedError
+from ..Equation.solveN import SolveN
+from ..Lexer_parser_interpreter.errors import InvalidExpressionError
 
 from .framework import test, known_failure, check_equal, check_close, check_raises
 

@@ -1,5 +1,5 @@
 """Polynomial solver. Coefficients are listed constant term first."""
-from Equation.polynomial import Polynomial, ALL_REALS
+from ..Equation.polynomial import Polynomial, ALL_REALS
 
 from .framework import test, known_failure, check, check_equal, check_close, check_raises
 

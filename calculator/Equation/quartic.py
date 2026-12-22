@@ -1,4 +1,4 @@
-from Calculate.float_helpers import _decompose, _scale2, _two_prod, _two_sum
+from ..Calculate.float_helpers import _decompose, _scale2, _two_prod, _two_sum
 from .polynomial_solver import _cubic_roots
 
 _TOO_WIDE = "coefficients span too wide a range, or a root exceeds the float range"

@@ -1,6 +1,6 @@
 from .errors import *
-from Lexer_parser_interpreter.lexer import Lexer
-from Lexer_parser_interpreter.parser import Parser
+from ..Lexer_parser_interpreter.lexer import Lexer
+from ..Lexer_parser_interpreter.parser import Parser
 
 class PolynomialChecker:
     '''A simple class to determine if an expression containing X as the variable is polynomial or not'''

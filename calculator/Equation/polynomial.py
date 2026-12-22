@@ -1,6 +1,6 @@
-from Calculate.constants import INF
+from ..Calculate.constants import INF
 from .polynomial_solver import _quadratic_roots, _cubic_roots
-from Calculate.float_helpers import _two_sum, _two_prod
+from ..Calculate.float_helpers import _two_sum, _two_prod
 from .errors import *
 from .quartic import _quartic_roots
 
