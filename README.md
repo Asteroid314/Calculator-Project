@@ -63,3 +63,12 @@ Not working yet.
 | `Calculate/` | maths functions, registered by name in `registry.py` |
 | `Equation/` | equation solvers |
 | `Graphing/` | graphing (unfinished) |
+
+## Tests
+
+From this folder:
+
+    python -m tests
+
+A test marked `@known_failure` states the correct answer for a bug that is not fixed yet. It does not
+make the run fail. Once the run reports it as newly passing, remove the mark. To add a test file, also list it in `tests/__main__.py`.
