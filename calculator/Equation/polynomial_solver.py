@@ -119,6 +119,8 @@ def _cubic_core(d, c, b, a):
             return [x0, x0, x0] # triple root
     s = _sqrt(D)
     q = -(b + s) if b >= 0.0 else s - b
+    if q == 0.0: # b == c == 0: a*x**3 + d is monotonic, with one real root
+        return [between(-R, R)] # the turning-point formulae would give 0/0
     t1, t2 = q / a3, c / q
     if t1 > t2:
         t1, t2 = t2, t1

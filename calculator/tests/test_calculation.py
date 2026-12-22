@@ -6,7 +6,7 @@ from ..Lexer_parser_interpreter.errors import InvalidExpressionError, InvalidPar
 from ..Lexer_parser_interpreter.lexer import Lexer
 from ..Lexer_parser_interpreter.parser import Parser
 
-from .framework import test, known_failure, check, check_equal, check_close, check_raises
+from .framework import test, check, check_close, check_raises
 
 
 def calculate(text, angle_unit="degree", complex_mode=False):
@@ -30,7 +30,7 @@ def check_all(cases):
         try:
             check_close(calculate(text), expected)
         except Exception as error:
-            # Say which line failed, keeping the type of the original error.
+            # Re-raise with the failing input, keeping the original error type.
             raise type(error)(f"{text!r}: {error}")
 
 
@@ -52,7 +52,7 @@ def negative_numbers():
 
 @test
 def remainder_and_whole_division():
-    check_all([("7//2", 3), ("7%3", 1)])
+    check_all([("7//2", 3), ("7%3", 1), ("7//-2", -4), ("1//0.1", 9)])
 
 
 @test
@@ -106,41 +106,73 @@ def complex_square_root_of_a_negatrive():
     check_close(result.Im, 2)
 
 
-# --- Known bugs -----------------------------------------------------------
+# --- Regression tests -----------------------------------------------------
+
 
 @test
-@known_failure("'-' after a decimal and a space is read as a negative number", InvalidExpressionError)
 def subtract_after_a_decimal():
     check_all([("1.5 - 1", 0.5), ("2.5 -1", 1.5)])
 
 
 @test
-@known_failure("'-' after a factorial is read as a negative number", InvalidExpressionError)
 def subtract_after_a_factorial():
     check_all([("3!-1", 5)])
 
 
 @test
-@known_failure("lcm of three or more numbers divides the product by the hcf")
 def lowest_common_multiple_of_three_numbers():
     check_all([("lcm(2,3,4)", 12), ("lcm(2,4,8)", 8)])
 
 
 @test
-@known_failure("// rounds towards zero, but % and its own description round down")
 def whole_division_of_a_negative():
     check_all([("-7//2", -4)])
 
 
 @test
-@known_failure("complex mode: the lexer never stores the mode, so i is unknown", InvalidExpressionError)
 def imaginary_unit():
     check_close(calculate("i^2", complex_mode=True), -1)
 
 
 @test
-@known_failure("complex mode: the parser uses the real-number operations", TypeError)
 def arithmetic_on_a_complex_result():
     result = calculate("sqrt(-4)+1", complex_mode=True)
     check_close(result.Re, 1)
     check_close(result.Im, 2)
+
+
+@test
+def implicit_multiplication_between_values():
+    check_all([("2 (3)", 6), ("3!(2)", 12), ("(2) sin(30)", 1)])
+    check_close(calculate("3i^2", complex_mode=True), -3)
+
+
+@test
+def complex_operators_and_functions():
+    for text, real, imaginary in [("1+i", 1, 1), ("2i", 0, 2), ("i-1", -1, 1), ("-i", 0, -1),
+                                  ("(1+i)/(1-i)", 0, 1), ("(1+i)*(2)", 2, 2), ("conj(1+i)", 1, -1)]:
+        result = calculate(text, complex_mode=True)
+        check_close([result.Re, result.Im], [real, imaginary])
+    check_close(calculate("abs(3+4i)", complex_mode=True), 5)
+    check_raises(ValueError, calculate, "(1+i)%2", "degree", True)
+
+
+@test
+def names_that_are_not_supported():
+    check_raises(InvalidExpressionError, calculate, "i")  # only in complex mode
+    check_raises(InvalidExpressionError, calculate, "Y")
+    check_raises(InvalidExpressionError, calculate, "Z+1")
+
+
+@test
+def lowest_common_multiple_edge_cases():
+    check_all([("lcm(7)", 7), ("lcm(-4)", 0), ("lcm(4.0,6)", 12), ("lcm(0,5)", 0), ("lcm(101,103,107)", 1113121)])
+    check_raises(ValueError, calculate, "lcm(2.5,5)")
+    check_raises(ValueError, calculate, "lcm(2.5)")
+
+
+@test
+def a_minus_at_the_end_is_an_error():
+    # Each input must raise an error rather than loop forever.
+    for text in ["-", "2+-", "5*-", "!-"]:
+        check_raises(InvalidExpressionError, calculate, text)

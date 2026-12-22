@@ -1,7 +1,7 @@
 """Polynomial solver. Coefficients are listed constant term first."""
 from ..Equation.polynomial import Polynomial, ALL_REALS
 
-from .framework import test, known_failure, check, check_equal, check_close, check_raises
+from .framework import test, check, check_equal, check_close, check_raises
 
 
 def check_roots(cases, tolerance=1e-9):
@@ -69,15 +69,13 @@ def evaluate_and_print():
     check_equal(str(polynomial), "2x^3 - x + 5")
 
 
-# --- Known bugs -----------------------------------------------------------
+# --- Regression tests -----------------------------------------------------
 
 @test
-@known_failure("cubic with no x^2 or x term divides 0 by 0", ZeroDivisionError)
 def cubic_with_only_a_cube_and_a_constant():
     check_roots([([-1, 0, 0, 1], [1]), ([1, 0, 0, 1], [-1]), ([-8, 0, 0, 1], [2])])
 
 
 @test
-@known_failure("the quartic solver reaches the same cubic bug", ZeroDivisionError)
 def quartic_that_reaches_the_cubic_bug():
     check_roots([([1, -1, 0, 0, 1], [])])

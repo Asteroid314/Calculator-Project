@@ -35,12 +35,20 @@ def prime_factorisation(x): #returns a frequency dictionary of the prime factors
 
 @REGISTRY.register("lcm", "Lowest common multiple", (1, None))
 def lcm(*operands):
-    hcf_val = hcf(*operands)
-    resultant_multiplication = operands[0]
+    for operand in operands:
+        if operand % 1:
+            raise ValueError("lcm needs whole numbers")
+    if any(operand <= 0 for operand in operands):
+        return 0
+    # lcm is associative: lcm(a, b, c) = lcm(lcm(a, b), c)
+    result = int(operands[0])
     for operand in operands[1:]:
-        resultant_multiplication *= operand
-    if hcf_val == 0: return 0
-    else: return resultant_multiplication // hcf_val #have not validated this, will later
+        operand = int(operand)
+        a, b = result, operand
+        while b: # Euclid's algorithm: a ends as the highest common factor
+            a, b = b, a % b
+        result = result // a * operand
+    return result
 
 @REGISTRY.register("hcf", "Highest common factor", (1, None))
 def hcf(*operands):

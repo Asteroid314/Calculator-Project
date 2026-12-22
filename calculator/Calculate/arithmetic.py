@@ -37,7 +37,7 @@ def int_divide(x, y):
     """Return floor of quotient of x and y. x, y must satisfy various criteria (see validate_divide)."""
     x, y = validate_divide(x, y)
 
-    return int(x / y)
+    return int(x // y) # rounds towards negative infinity, matching %
 
 @REGISTRY.register("power", "Exponentiation", 2)
 def power(x, y):

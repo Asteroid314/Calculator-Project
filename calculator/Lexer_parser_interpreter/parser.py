@@ -219,7 +219,7 @@ class Parser:
         if self.token.type == 'POWER':
             self.EatToken('POWER')
 
-            leftToken.value = REGISTRY.execute("power", leftToken.value, self.Power().value)
+            leftToken.value = self.Operate("power", leftToken.value, self.Power().value)
             
         return leftToken
 
@@ -231,19 +231,19 @@ class Parser:
 
             if currentToken.type == 'MUL':
                 self.EatToken('MUL')
-                leftToken.value = REGISTRY.execute("multiply", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("multiply", leftToken.value, self.Power().value)
 
             elif currentToken.type == 'DIV':
                 self.EatToken('DIV')
-                leftToken.value = REGISTRY.execute("divide", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("divide", leftToken.value, self.Power().value)
                 
             elif currentToken.type == 'MOD':
                 self.EatToken('MOD')
-                leftToken.value = REGISTRY.execute("modulus", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("modulus", leftToken.value, self.Power().value)
                 
             elif currentToken.type == 'DIVINT':
                 self.EatToken('DIVINT')
-                leftToken.value = REGISTRY.execute("int_divide", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("int_divide", leftToken.value, self.Power().value)
 
         return leftToken
 
@@ -255,11 +255,11 @@ class Parser:
 
             if currentToken.type == 'PLUS':
                 self.EatToken('PLUS')
-                leftToken.value = REGISTRY.execute("add", leftToken.value, self.MulDiv().value)
+                leftToken.value = self.Operate("add", leftToken.value, self.MulDiv().value)
 
             elif currentToken.type == 'MINUS':
                 self.EatToken('MINUS')
-                leftToken.value = REGISTRY.execute("subtract", leftToken.value, self.MulDiv().value)
+                leftToken.value = self.Operate("subtract", leftToken.value, self.MulDiv().value)
 
         return leftToken
 

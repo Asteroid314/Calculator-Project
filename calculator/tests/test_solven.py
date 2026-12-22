@@ -39,16 +39,14 @@ def invalid_equations():
     check_raises(UndefinedError, solve, "X=")
 
 
-# --- Known bugs -----------------------------------------------------------
+# --- Edge cases (@known_failure marks an unfixed bug) -----------------------
 
 @test
-@known_failure("anything after the first complete expression is ignored")
 def whole_side_is_used():
     check_solutions([("X(X-1)=2", [-1, 2]), ("2 (X)=4", [2]), ("2.5X=5", [2])])
 
 
 @test
-@known_failure("'-' after a factorial is read as a negative number")
 def subtract_after_a_factorial():
     check_solutions([("3!-1=X", [5])])
 
@@ -85,7 +83,6 @@ def limited_domain():
 
 
 @test
-@known_failure("Y is treated as another name for X")
 def y_is_not_x():
-    # Planning to first reject Y then make it a second unknown
+    # Only X is a supported unknown.
     check_raises((MalformationError, InvalidExpressionError), solve, "X+1=Y")

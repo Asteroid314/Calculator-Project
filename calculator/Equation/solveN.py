@@ -76,9 +76,9 @@ class SolveN:
         self.CheckForEditingUndefined(leftTokens=self.leftTokens, rightTokens=self.rightTokens)
         
         self.parser.ResetParser(self.CopyTokens(self.leftTokens), self.angleUnit, self.generator, variableValue)
-        left_res = self.parser.AddSub().value
+        left_res = self.parser.Parse().value # Parse() requires the whole side to be consumed
         self.parser.ResetParser(self.CopyTokens(self.rightTokens), self.angleUnit, self.generator, variableValue)
-        right_res = self.parser.AddSub().value
+        right_res = self.parser.Parse().value
         
         return left_res - right_res
         

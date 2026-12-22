@@ -2,6 +2,12 @@ from .errors import *
 from .tokens import *
 from .constants import *
 
+# Token types that can end a value. A '-' following one of these is subtraction.
+ENDS_VALUE = ('INT', 'FLT', 'VAR', 'IMAG', 'RPAREN', 'FACT')
+# Non-number token types that can start a value. One directly following a value
+# implies multiplication: 2.5X, X(X-1), 2 (3), 3i
+STARTS_VALUE = ('VAR', 'IMAG', 'FUNCTION', 'LPAREN')
+
 class Lexer:
     def __init__(self):
         self.expression = None
@@ -41,20 +47,13 @@ class Lexer:
     def InterpretBrackets(self) -> Token:
         originalChar = self.char
         if originalChar == '(':
-            if self.idx > 0 and (self.expression[self.idx - 1] in INTEGERS or self.expression[self.idx - 1] == ')'):
-                self.tokens.append(Token('MUL', '*'))
             self.IncrementCharacter()
             return Token('LPAREN', '(')
         elif originalChar == ')':
             self.IncrementCharacter()
             return Token('RPAREN', ')')
 
-    def InterpretFunction(self):
-        if self.idx > 0 and len(self.tokens) > 0:
-            lastToken = self.tokens[-1] #useful for finding implicit multpilication
-            if lastToken.type in ('INT', 'FLT', 'RPAREN'): #implicit multiplication
-                self.tokens.append(Token('MUL', '*'))
-            
+    def InterpretFunction(self):    
         result = ''
         start = self.idx
         while (self.char in ALPHABET) and (self.idx < len(self.expression)):
@@ -73,11 +72,13 @@ class Lexer:
         
 
     def AddToken(self, interpret): #adds the token that interpret() reads, remembering where it starts in the line
-        start, before = self.idx, len(self.tokens)
+        start = self.idx
         token = interpret()
         token.position = start
-        for implicit in self.tokens[before:]: #an implicit multiplication added on the way
-            implicit.position = start
+        if token.type in STARTS_VALUE and self.tokens and self.tokens[-1].type in ENDS_VALUE:
+            multiply = Token('MUL', '*') #implicit multiplication
+            multiply.position = start
+            self.tokens.append(multiply)
         self.tokens.append(token)
     
     def FollowedBy(self, characters): #is the next non-space character one of these?
@@ -90,7 +91,9 @@ class Lexer:
         floating = False
         result = ''
         negative = False
-        while self.char == '-': #effectively just handles grouped negatives e.g 4--4
+        # Each leading '-' flips the sign, e.g. 4--4 is 4 - (-4). The index check is needed
+        # because self.char keeps the last character once the end of the line is reached
+        while self.char == '-' and self.idx < len(self.expression):
             negative = not negative
             self.IncrementCharacter()
 
@@ -125,12 +128,8 @@ class Lexer:
         raise InvalidExpressionError("The expression has been inputted in a malformed way.")
         
     def InterpretVariable(self):
-        currChar = self.char
-        if len(self.tokens) > 0 and self.idx > 0:
-            lastToken = self.tokens[-1]
-            if lastToken.type == 'INT': #implicit multiplication of a variable
-                self.tokens.append(Token('MUL', '*'))
-            
+        if self.char != 'X': # Only X is a supported variable
+            raise InvalidExpressionError(f"{self.char} is not supported yet, use X", self.idx)
         self.IncrementCharacter()
         return Token('VAR', None)
 
@@ -146,7 +145,8 @@ class Lexer:
                 if self.idx >= len(self.expression):
                     break
 
-            if self.char in INTEGERS or (self.char == '-' and not self.tokens) or (self.char == '-' and self.tokens and (self.tokens[-1].type != 'INT') and (self.tokens[-1].type != 'VAR') and (self.tokens[-1].type != 'RPAREN')):
+            # '-' is a negative sign, except after a value, where it is subtraction
+            if self.char in INTEGERS or (self.char == '-' and (not self.tokens or self.tokens[-1].type not in ENDS_VALUE)):
                 start = self.idx
                 resultantToken = self.InterpretNumber()
                 if resultantToken.type in ('INT', 'FLT') and resultantToken.value < 0 and self.FollowedBy('^!'):
@@ -197,6 +197,7 @@ class Lexer:
 
     def ResetInitialise(self, newExpr, complexMode=False): #resets the lexer so that a new line is not affected by a previous one
         self.expression = self.SetExpression(newExpr)
+        self.complexMode = complexMode # In complex mode, i is the imaginary unit
         self.idx = 0
         self.char = self.expression[self.idx]
         self.tokens = []
