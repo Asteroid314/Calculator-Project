@@ -1,4 +1,6 @@
 from .errors import *
+from ..Calculate.rational import Rational, _gcd
+from ..Lexer_parser_interpreter import display
 
 class LinearSystem:
     """Simultaneous linear equations with up to MAX_UNKNOWNS unknowns.
@@ -37,7 +39,7 @@ class LinearSystem:
                     f"{n} unknowns need {n + 1} numbers per equation "
                     f"(coefficients, then the constant); equation {i + 1} has {len(row)}")
             for j, v in enumerate(row):
-                if isinstance(v, bool) or not isinstance(v, (int, float)):
+                if isinstance(v, bool) or not isinstance(v, (int, float, Rational)):
                     raise TypeError(f"equation {i + 1}, entry {j + 1} must be a real number")
                 try:
                     f = float(v)
@@ -46,9 +48,10 @@ class LinearSystem:
                 if f - f != 0.0:
                     raise ValueError(f"equation {i + 1}, entry {j + 1} must be finite")
 
-    def solve(self):
-        """The unique solution as a list of floats (x first).
+    def solve(self) -> list:
+        """The unique solution as a list (x first).
         
+        The answers are exact Rationals if any entry is a Rational, otherwise floats.
         Raises NoSolutionError if the equations contradict each other and
         InfiniteSolutionsError if they leave some unknown free.
         Raises OverflowError if an answer is too large for a float.
@@ -57,7 +60,9 @@ class LinearSystem:
         M = []
         for row in self.rows:
             ratios = [v.as_integer_ratio() for v in row]
-            den = max(d for _, d in ratios)
+            den = 1
+            for _, d in ratios: # Lowest common multiple of the denominators
+                den = den // _gcd(den, d) * d
             M.append([num * (den // d) for num, d in ratios])
 
         rank, previous = 0, 1
@@ -89,8 +94,10 @@ class LinearSystem:
             for j in range(i + 1, n):
                 total -= M[i][j] * N[j]
             N[i] = total // M[i][i]
+        exact = any(isinstance(v, Rational) for row in self.rows for v in row)
         try:
-            return [v / D + 0.0 for v in N]
+            floats = [v / D + 0.0 for v in N] # Also checks that every answer is in range
+            return [Rational(v, D) for v in N] if exact else floats
         except OverflowError:
             raise OverflowError("a solution is too large for a float") from None
 
@@ -99,7 +106,10 @@ class LinearSystem:
         return ("x", "y", "z")[:self.size] if self.size <= 3 else tuple(f"x{i + 1}" for i in range(self.size))
 
     @staticmethod
-    def _num(v):
+    def _num(v) -> str:
+        """A number as it appears in a printed equation."""
+        if isinstance(v, Rational) and v.denominator != 1:
+            return v.coefficient_text()
         f = float(v)
         return str(int(f)) if abs(f) < 1e15 and f == int(f) else repr(f)
 
@@ -112,6 +122,8 @@ class LinearSystem:
                 if coefficient == 0:
                     continue
                 mag = self._num(abs(coefficient))
+                if "/" in mag: # Brackets keep (1/3)x from reading as 1/(3x)
+                    mag = f"({mag})"
                 body = name if mag == "1" else mag + name
                 if text:
                     text += (" - " if coefficient < 0 else " + ") + body
@@ -120,10 +132,15 @@ class LinearSystem:
             lines.append(f"{text or '0'} = {self._num(row[-1])}")
         return "\n".join(lines)
 
-    def format_solution(self, solution):
-        """e.g. 'x = 2, y = 1'"""
-        return ", ".join(f"{name} = {self._num(v) if float(v) == int(float(v)) and abs(v) < 1e15 else repr(v)}"
-                         for name, v in zip(self.names, solution))
+    def format_solution(self, solution: list) -> str:
+        """e.g. 'x = 2, y = 1', following the number format setting."""
+        def text(v) -> str:
+            # Whole floats print without '.0'; display handles everything else
+            if not isinstance(v, Rational) and abs(v) < 1e15 and float(v).is_integer():
+                return self._num(v)
+            return display.format_number(v)
+
+        return ", ".join(f"{name} = {text(v)}" for name, v in zip(self.names, solution))
 
     def __repr__(self):
         return f"LinearSystem({[list(r) for r in self.rows]!r})"

@@ -4,6 +4,7 @@ from .framework import run
 # Importing a test file registers its tests, so a new test file must be listed here.
 from . import test_calculation
 from . import test_polynomial
+from . import test_rational
 from . import test_simultaneous
 from . import test_solven
 from . import test_menu

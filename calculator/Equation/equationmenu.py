@@ -1,6 +1,8 @@
 from . import *
 from .polynomial import Polynomial
 from .simultaneous_solver import LinearSystem
+from ..Calculate.rational import Rational
+from ..Lexer_parser_interpreter import display
 
 def initialise(angleUnit, generation):
     print("EQUATIONS:\n----------\n")
@@ -14,7 +16,7 @@ def initialise(angleUnit, generation):
         if polynomial is not None:
             print(polynomial)
             try:
-                print(polynomial.solve())
+                print(display.format_number(polynomial.solve()))
             except OverflowError as error:
                 print(error)
     elif uinput.upper() == 'S': # simultaneous solver
@@ -30,7 +32,7 @@ def ReadPolynomial():
     """Ask for the coefficients, constant term first. Returns a Polynomial, or None if invalid."""
     tokens = input("Enter the coefficients of the polynomial (separated by spaces), constant term first: ").split()
     try:
-        coefficients = [int(t) if t.lstrip('+-').isdigit() else float(t) for t in tokens]
+        coefficients = [Rational.parse(t) for t in tokens]
         return Polynomial(coefficients)
     except (ValueError, TypeError, OverflowError) as error:
         print("Invalid polynomial: " + str(error))
@@ -55,9 +57,9 @@ def ReadSimultaneousSystem():
             print("Please enter exactly " + str(n + 1) + " numbers.")
             continue
         try:
-            row = [int(t) if t.lstrip('+-').isdigit() else float(t) for t in tokens]
-            if any(float(v) - float(v) != 0.0 for v in row): # nan or infinity
-                raise ValueError
+            row = [Rational.parse(t) for t in tokens]
+            for value in row:
+                float(value) # Raises OverflowError if thw value is beyond float range
         except (ValueError, OverflowError):
             print("Every entry must be a finite number.")
             continue

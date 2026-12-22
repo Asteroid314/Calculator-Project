@@ -2,7 +2,7 @@
 from ..Equation import equationmenu
 from ..Lexer_parser_interpreter import answer, history, menu, safety, settings, settings_menu
 
-from .framework import test, known_failure, check
+from .framework import test, check
 
 # The modules whose input() and print() calls a scripted session takes over.
 _MODULES = (menu, safety, equationmenu, settings_menu)
@@ -94,10 +94,9 @@ def menu_rejects_bad_entries():
     check_shows(session("M", "E", "S", "9"), "between 1 and 6")
 
 
-# --- Known bugs -----------------------------------------------------------
+# --- Regression tests -----------------------------------------------------
 
 @test
-@known_failure("decimals are solved as their binary approximations")
 def dependent_decimal_equations():
     output = session("M", "E", "S", "2", "0.1 0.2 0.3", "0.3 0.6 0.9")
     check_shows(output, "infinitely many")

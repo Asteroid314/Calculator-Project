@@ -3,6 +3,7 @@ from .polynomial_solver import _quadratic_roots, _cubic_roots
 from ..Calculate.float_helpers import _two_sum, _two_prod
 from .errors import *
 from .quartic import _quartic_roots
+from ..Calculate.rational import Rational
 
 class _AllReals:
     """Marker returned by solve() for the zero polynomial: every number is a 
@@ -62,7 +63,7 @@ class Polynomial:
             )
 
         for i, c in enumerate(coefficients):
-            if isinstance(c, bool) or not isinstance(c, (int, float)):
+            if isinstance(c, bool) or not isinstance(c, (int, float, Rational)):
                 raise TypeError(f"coefficient {i} must be a real number")
             try:
                 f = float(c)
@@ -70,12 +71,15 @@ class Polynomial:
                 raise ValueError(f"coefficient {i} is too large") from None
             if not -INF < f < INF:
                 raise ValueError(f"coefficient {i} must be finite")
+            if f == 0.0 and c != 0: # The float solvers would treat it as zero
+                raise ValueError(f"coefficient {i} is too small")
 
         if degree > 0 and coefficients [-1] == 0:
             raise ValueError("leading coefficient cannot be zero")
 
     def solve(self):
         """Real roots in ascending order; a repeated root appears once per repeat.
+        The root of a degree 1 polynomial with Rational coefficients is exact.
         
         Non-zero constant: [] (no roots). Zero polynomial: ALL_REALS. 
         Root beyond float range becomes inf or -inf; OverflowError possible if
@@ -140,7 +144,10 @@ class Polynomial:
     __call__ = evaluate
 
     @staticmethod
-    def _num(v):
+    def _num(v) -> str:
+        """A coefficient as it appears in the printed polynomial."""
+        if isinstance(v, Rational) and v.denominator != 1:
+            return v.coefficient_text()
         f = float(v)
         if abs(f) < 1e15 and f == int(f):
             return str(int(f))
@@ -158,6 +165,8 @@ class Polynomial:
                 body = mag
             else:
                 x = "x" if power == 1 else f"x^{power}"
+                if "/" in mag: # Brackets keep (1/3)x from reading as 1/(3x)
+                    mag = f"({mag})"
                 body = x if mag == "1" else mag + x
             terms.append(("-" if c < 0 else "+", body))
         if not terms:
