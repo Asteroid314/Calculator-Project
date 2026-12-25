@@ -43,7 +43,8 @@ class Parser:
         else:
             raise EatingTokenError(f"The token type you are inputting does not match the current token type: inputted type {tokenType}, correct type {self.token.type}", self.token.position)
 
-    def Operate(self, name, left, right):
+    @staticmethod
+    def Operate(name, left, right):
         '''Runs a registry operation on two values, using the complex version if either value is complex.'''
         if isinstance(left, Complex) or isinstance(right, Complex):
             if name not in COMPLEX_OPERATIONS:

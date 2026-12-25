@@ -62,7 +62,7 @@ class Lexer:
             self.IncrementCharacter()
             return Token('RPAREN', ')')
 
-    def InterpretFunction(self) -> Token:    
+    def InterpretMultiChar(self) -> Token:    
         '''This interprets function characters entered into the lexer'''
         result = ''
         start = self.idx
@@ -72,8 +72,10 @@ class Lexer:
 
         if self.complexMode and result == 'i':
             return Token('IMAG', 'i')
-        
-        if result in FUNCTIONS_DICT:
+
+        if result in CONSTANTS:
+            return Token('FLT', CONSTANTS[result])
+        elif result in FUNCTIONS_DICT:
             return Token('FUNCTION', FUNCTIONS_DICT[result])
         else:
             raise InvalidExpressionError(f"Unknown function or symbol: {result!r}", start)
@@ -96,7 +98,7 @@ class Lexer:
             j += 1
         return j < len(self.expression) and self.expression[j] in characters
     
-    def InterpretNumber(self): #is able to encode integers and floating points
+    def InterpretConstant(self): #is able to encode integers and floating points
         floating = False
         result = ''
         negative = False
@@ -143,7 +145,6 @@ class Lexer:
         self.IncrementCharacter()
         return Token('VAR', None)
 
-
     def ParseText(self): #iterates over tokens and checks for incorrect syntaxing
         balancedParenthesisCount = 0
         openPositions = []
@@ -158,7 +159,7 @@ class Lexer:
             # '-' is a negative sign, except after a value, where it is subtraction
             if self.char in INTEGERS or (self.char == '-' and (not self.tokens or self.tokens[-1].type not in ENDS_VALUE)):
                 start = self.idx
-                resultantToken = self.InterpretNumber()
+                resultantToken = self.InterpretConstant()
                 if resultantToken.type in ('INT', 'FLT') and resultantToken.value < 0 and self.FollowedBy('^!'):
                     negate = Token('NEGATE', -1)
                     negate.position = start
@@ -168,16 +169,16 @@ class Lexer:
                     resultantToken.position = start
                     self.tokens.append(resultantToken)
 
-            if self.char in ARITHMETIC_OPERATORS:
+            elif self.char in ARITHMETIC_OPERATORS:
                 self.AddToken(self.InterpretOperation)
 
-            if self.char in ALPHABET:
-                self.AddToken(self.InterpretFunction)
+            elif self.char in ALPHABET:
+                self.AddToken(self.InterpretMultiChar)
                 
-            if self.char in VARIABLES:
+            elif self.char in VARIABLES:
                 self.AddToken(self.InterpretVariable)
 
-            if self.char in BRACKETS:
+            elif self.char in BRACKETS:
                 if self.char == '(':
                     balancedParenthesisCount += 1
                     openPositions.append(self.idx)
@@ -190,7 +191,7 @@ class Lexer:
                     raise InvalidParenthesisError("The parenthesis are ordered incorrectly.", self.idx)
                 self.AddToken(self.InterpretBrackets)
 
-            if self.char not in ALL_TOKENS: #this occurs if the character is truly not in any recognised chars e.g '#'
+            elif self.char not in ALL_TOKENS: #this occurs if the character is truly not in any recognised chars e.g '#'
                 raise InvalidExpressionError(f"This character is not in the available syntax: {self.char}", self.idx)
 
 
