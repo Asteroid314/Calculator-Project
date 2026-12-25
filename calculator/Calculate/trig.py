@@ -93,17 +93,17 @@ def _cos_sin(x):
         return _cos_sin_rad(x)
     raise ValueError(f"unknown angle unit {unit!r}")
 
-@REGISTRY.register("sine", "Sine", 1)
+@REGISTRY.register("sin", "Sine", 1)
 def sine(x):
     """Sine of x in the current angle unit."""
     return _cos_sin(x)[1]
 
-@REGISTRY.register("cosine", "Cosine", 1)
+@REGISTRY.register("cos", "Cosine", 1)
 def cosine(x):
     """Cosine of x in the current angle unit."""
     return _cos_sin(x)[0]
 
-@REGISTRY.register("tangent", "Tangent", 1)
+@REGISTRY.register("tan", "Tangent", 1)
 def tangent(x):
     """Tangent of x in the current angle unit. Undefined (ValueError) at odd
     multiples of 90 degrees (100 gradians)."""

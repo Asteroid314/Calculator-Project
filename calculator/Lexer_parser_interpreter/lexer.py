@@ -17,13 +17,20 @@ class Lexer:
         self.variableSetValue = 0
         self.complexMode = False #when True, i is the imaginary unit
 
-    def SetExpression(self, expr):
-        if len(expr) == 0: #empty input
+    @staticmethod
+    def SetExpression(expr : str) -> str:
+        '''Performs simple validation on the entered expression'''
+
+        if len(expr) == 0:
             raise InvalidExpressionError("Expression cannot be empty, please enter something")
+        elif type(expr) != str:
+            raise TypeError("Expression must be entered in the form of a string")
         else:
             return expr
 
-    def IncrementCharacter(self) -> bool: #increments the character along the string of tokens
+    def IncrementCharacter(self) -> bool:
+        '''Increments the index and updates the corresponding character'''
+
         self.idx += 1
         if self.idx < len(self.expression):
             self.char = self.expression[self.idx]
@@ -31,7 +38,9 @@ class Lexer:
         else:
             return True
 
-    def InterpretOperation(self) -> Token: #encodes an operation based on its type
+    def InterpretOperation(self) -> Token:
+        '''Encodes an operation based on its type'''
+
         if self.char not in ARITHMETIC_OPERATORS:
             raise InvalidExpressionError("This character is not in the available syntax", self.idx) #should not occur
         else:
@@ -53,7 +62,8 @@ class Lexer:
             self.IncrementCharacter()
             return Token('RPAREN', ')')
 
-    def InterpretFunction(self):    
+    def InterpretFunction(self) -> Token:    
+        '''This interprets function characters entered into the lexer'''
         result = ''
         start = self.idx
         while (self.char in ALPHABET) and (self.idx < len(self.expression)):
@@ -62,8 +72,6 @@ class Lexer:
 
         if self.complexMode and result == 'i':
             return Token('IMAG', 'i')
-
-        #this runs if a successful thing is found
         
         if result in FUNCTIONS_DICT:
             return Token('FUNCTION', FUNCTIONS_DICT[result])
@@ -71,7 +79,8 @@ class Lexer:
             raise InvalidExpressionError(f"Unknown function or symbol: {result!r}", start)
         
 
-    def AddToken(self, interpret): #adds the token that interpret() reads, remembering where it starts in the line
+    def AddToken(self, interpret):
+        '''Adds the token that interpret() reads, remembering where it starts in the line'''
         start = self.idx
         token = interpret()
         token.position = start
@@ -120,7 +129,8 @@ class Lexer:
                 return Token('INT', int(result))
             elif not floating and negative:
                 return Token('INT', 0 - int(result))
-        elif len(result) == 0 and negative: #caused by doing something like -(8)
+            
+        elif len(result) == 0 and negative: #caused by an expression like -(8)
             return Token('NEGATE', -1)
         else:
             return Token('WHITELIST', -1) #essentially a useless token. Should be discarded
@@ -180,7 +190,7 @@ class Lexer:
                     raise InvalidParenthesisError("The parenthesis are ordered incorrectly.", self.idx)
                 self.AddToken(self.InterpretBrackets)
 
-            if self.char not in ARITHMETIC_OPERATORS and self.char not in INTEGERS and self.char not in BRACKETS and self.char not in WHITELISTED and self.char not in ALPHABET and self.char not in VARIABLES: #this should not occur, however there will be more debug added later
+            if self.char not in ALL_TOKENS: #this occurs if the character is truly not in any recognised chars e.g '#'
                 raise InvalidExpressionError(f"This character is not in the available syntax: {self.char}", self.idx)
 
 

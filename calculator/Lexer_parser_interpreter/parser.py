@@ -145,38 +145,26 @@ class Parser:
                 raise InvalidExpressionError("There are no brackets after the function!", self.token.position)
             toBePassed = self.Factor() #as there will be a bracketed expression in it
             
-            if isinstance(toBePassed, Token): #this must be optimized later
+            if isinstance(toBePassed, Token):
                 if isinstance(toBePassed.value, Complex):
                     if leftToken.value not in COMPLEX_FUNCTIONS:
                         raise ParameterError(f"{leftToken.value.lower()} does not support complex numbers", leftToken.position)
                     toBePassed.value = REGISTRY.execute(COMPLEX_FUNCTIONS[leftToken.value], toBePassed.value)
                 elif leftToken.value in ('CONJ', 'RE', 'IM'): #these also accept real numbers
                     toBePassed.value = REGISTRY.execute(COMPLEX_FUNCTIONS[leftToken.value], toBePassed.value)
-                if leftToken.value == 'SIN':
-                    toBePassed.value = REGISTRY.execute("sine", toBePassed.value)
-                elif leftToken.value == 'COS':
-                    toBePassed.value = REGISTRY.execute("cosine", toBePassed.value)
-                elif leftToken.value ==  'TAN':
-                    toBePassed.value = REGISTRY.execute("tangent", toBePassed.value)
-                elif leftToken.value == 'ARCSINE':
-                    toBePassed.value = REGISTRY.execute("arcsine", toBePassed.value)
-                elif leftToken.value == 'ABS':
-                    toBePassed.value = REGISTRY.execute("absolute", toBePassed.value)
-                elif leftToken.value == 'CEIL':
-                    toBePassed.value = REGISTRY.execute("ceil", toBePassed.value)
-                elif leftToken.value == 'FLOOR':
-                    toBePassed.value = REGISTRY.execute("floor", toBePassed.value)
+
+                elif leftToken.value in ('SIN', 'COS', 'TAN', 'ARCSINE', 'ABS', 'CEIL', 'FLOOR', 'CBRT', 'LOG', 'LN'):
+                    toBePassed.value = REGISTRY.execute(''.join([key for key, val in FUNCTIONS_DICT.items() if val == leftToken.value]), toBePassed.value)
+
                 elif leftToken.value == 'SQRT':
                     if self.complexMode and toBePassed.value < 0: #only in complex mode
                         toBePassed.value = REGISTRY.execute("complex_sqrt_negative", toBePassed.value)
                     else:
                         toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
-                elif leftToken.value == 'CBRT':
-                    toBePassed.value = REGISTRY.execute("cbrt", toBePassed.value)
-                elif leftToken.value in ('LOG', 'LN'):
-                    toBePassed.value = REGISTRY.execute("log", toBePassed.value)
+
                 elif leftToken.value in MULTI_ARGUMENT:
                     toBePassed.value = REGISTRY.execute(MULTI_ARGUMENT[leftToken.value], toBePassed.value)
+
                 elif leftToken.value == 'RANDOM': #random wihout setting the seed, just a maximum value
                     toBePassed.value = REGISTRY.execute("output_random", toBePassed.value, self.generator)
 
