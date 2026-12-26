@@ -215,31 +215,17 @@ class Parser:
     def MulDiv(self):
         leftToken = self.Power()
 
-        while self.token.type == 'MUL' or self.token.type == 'DIV' or self.token.type == 'MOD' or self.token.type == 'DIVINT':
+        while self.token.type in ('MUL', 'DIV', 'MOD', 'DIVINT', 'CHOOSE', 'PERM'):
             currentToken = self.token
-
-            if currentToken.type == 'MUL':
-                self.EatToken('MUL')
-                leftToken.value = self.Operate("MUL", leftToken.value, self.Power().value)
-
-            elif currentToken.type == 'DIV':
-                self.EatToken('DIV')
-                leftToken.value = self.Operate("DIV", leftToken.value, self.Power().value)
-                
-            elif currentToken.type == 'MOD':
-                self.EatToken('MOD')
-                leftToken.value = self.Operate("MOD", leftToken.value, self.Power().value)
-                
-            elif currentToken.type == 'DIVINT':
-                self.EatToken('DIVINT')
-                leftToken.value = self.Operate("DIVINT", leftToken.value, self.Power().value)
+            self.EatToken(currentToken.type)
+            leftToken.value = self.Operate(currentToken.type, leftToken.value, self.Power().value)
 
         return leftToken
 
     def AddSub(self):
         leftToken = self.MulDiv()
 
-        while self.token.type == 'PLUS' or self.token.type == 'MINUS':
+        while self.token.type in ('PLUS', 'MINUS'):
             currentToken = self.token
 
             if currentToken.type == 'PLUS':

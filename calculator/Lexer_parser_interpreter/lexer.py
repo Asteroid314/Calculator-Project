@@ -2,12 +2,6 @@ from .errors import *
 from .tokens import *
 from .constants import *
 
-# Token types that can end a value. A '-' following one of these is subtraction.
-ENDS_VALUE = ('INT', 'FLT', 'VAR', 'IMAG', 'RPAREN', 'FACT')
-# Non-number token types that can start a value. One directly following a value
-# implies multiplication: 2.5X, X(X-1), 2 (3), 3i
-STARTS_VALUE = ('VAR', 'IMAG', 'FUNCTION', 'LPAREN')
-
 class Lexer:
     def __init__(self):
         self.expression = None

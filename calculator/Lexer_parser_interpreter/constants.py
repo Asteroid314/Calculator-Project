@@ -1,6 +1,9 @@
-ARITHMETIC_OPERATORS = {'+' : 'PLUS', '-' : 'MINUS', '*' : 'MUL', '/' : 'DIV', '^' : 'POWER', '!' : 'FACT', '%' : 'MOD', '//' : 'DIVINT', ',' : 'COMMA'}
-FUNCTIONS_DICT = {'sin' : 'SIN', 'cos' : 'COS', 'tan' : 'TAN', 'sqrt' : 'SQRT', 'cbrt' : 'CBRT', 'arcsine' : 'ARCSINE', 'C' : 'CHOOSE', 'P' : 'PERM', 'log' : 'LOG', 'lcm' : 'LCM', 'hcf' : 'HCF', 'random' : 'RANDOM', 'abs' : 'ABS', 'ln' : 'LN', 'floor' : 'FLOOR', 'ceil' : 'CEIL', 'conj' : 'CONJ', 're' : 'RE', 'im' : 'IM'}
+ARITHMETIC_OPERATORS = {'+' : 'PLUS', '-' : 'MINUS', '*' : 'MUL', '/' : 'DIV', '^' : 'POWER', '!' : 'FACT', '%' : 'MOD', '//' : 'DIVINT', ',' : 'COMMA', 'C' : 'CHOOSE', 'P' : 'PERM'}
+#Arithmetic operators: all the operators that do not involve passing arguments in brackets. Basically the non functions
+FUNCTIONS_DICT = {'sin' : 'SIN', 'cos' : 'COS', 'tan' : 'TAN', 'sqrt' : 'SQRT', 'cbrt' : 'CBRT', 'arcsine' : 'ARCSINE', 'log' : 'LOG', 'lcm' : 'LCM', 'hcf' : 'HCF', 'random' : 'RANDOM', 'abs' : 'ABS', 'ln' : 'LN', 'floor' : 'FLOOR', 'ceil' : 'CEIL', 'conj' : 'CONJ', 're' : 'RE', 'im' : 'IM'}
+
 CONSTANTS = {'pi' : 3.141592653589793, 'e' : 2.718281828459045}
+#Constants: all the constant values that you would like to be able to directly use from the terminal, such as 'pi'
 
 UNIT_CONVERSIONS = {("degree", "radian"): "rad_to_deg", ("gradian", "radian"): "rad_to_grad", ("radian", "degree"): "deg_to_rad", ("gradian", "degree"): "deg_to_grad", ("radian", "gradian"): "grad_to_rad", ("degree", "gradian"): "grad_to_deg"}
 
@@ -10,3 +13,9 @@ WHITELISTED = [' ']
 ALPHABET = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']
 VARIABLES = ['X', 'Y', 'Z']
 ALL_TOKENS = INTEGERS + BRACKETS + WHITELISTED + ALPHABET + VARIABLES
+
+# Token types that can end a value. A '-' following one of these is subtraction.
+ENDS_VALUE = ('INT', 'FLT', 'VAR', 'IMAG', 'RPAREN', 'FACT')
+# Non-number token types that can start a value. One directly following a value
+# implies multiplication: 2.5X, X(X-1), 2 (3), 3i
+STARTS_VALUE = ('VAR', 'IMAG', 'FUNCTION', 'LPAREN')
