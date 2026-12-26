@@ -126,6 +126,5 @@ class SolveN:
             prevXval = variableValue
             
             variableValue += step
-                        
 
         return self.results

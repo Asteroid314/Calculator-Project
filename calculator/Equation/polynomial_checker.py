@@ -69,6 +69,8 @@ class PolynomialChecker:
             if self.desiredMaxDegree == 2 and len(results) == 2: #it is a quadratic
                 print(results)
             elif self.desiredMaxDegree == 3 and len(results) == 3: #it is a cubic
-                pass
+                print(results)
+            elif self.desiredMaxDegree == 4 and len(results) == 4: #it is a quartic
+                print(results)
         else:
             raise MalformationError("The polynomial's maximum degree was not what you were looking for")
