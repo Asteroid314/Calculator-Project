@@ -12,9 +12,8 @@ class Lexer:
         self.complexMode = False #when True, i is the imaginary unit
 
     @staticmethod
-    def SetExpression(expr : str) -> str:
+    def _SetExpression(expr : str) -> str:
         '''Performs simple validation on the entered expression'''
-
         if len(expr) == 0:
             raise InvalidExpressionError("Expression cannot be empty, please enter something")
         elif type(expr) != str:
@@ -24,7 +23,6 @@ class Lexer:
 
     def IncrementCharacter(self) -> bool:
         '''Increments the index and updates the corresponding character'''
-
         self.idx += 1
         if self.idx < len(self.expression):
             self.char = self.expression[self.idx]
@@ -138,8 +136,9 @@ class Lexer:
     def InterpretVariable(self):
         if self.char != 'X': # Only X is a supported variable
             raise InvalidExpressionError(f"{self.char} is not supported yet, use X", self.idx)
+        variableDictIndex = self.char
         self.IncrementCharacter()
-        return Token('VAR', None)
+        return Variable('VAR', VARIABLES[variableDictIndex], variableDictIndex)
 
     def ParseText(self): #iterates over tokens and checks for incorrect syntaxing
         balancedParenthesisCount = 0
@@ -171,7 +170,7 @@ class Lexer:
             elif self.char in ALPHABET:
                 self.AddToken(self.InterpretMultiChar)
                 
-            elif self.char in VARIABLES:
+            elif self.char in VARIABLES.keys():
                 self.AddToken(self.InterpretVariable)
 
             elif self.char in BRACKETS:
@@ -203,7 +202,7 @@ class Lexer:
         return self.tokens
 
     def ResetInitialise(self, newExpr, complexMode=False): #resets the lexer so that a new line is not affected by a previous one
-        self.expression = self.SetExpression(newExpr)
+        self.expression = self._SetExpression(newExpr)
         self.complexMode = complexMode # In complex mode, i is the imaginary unit
         self.idx = 0
         self.char = self.expression[self.idx]

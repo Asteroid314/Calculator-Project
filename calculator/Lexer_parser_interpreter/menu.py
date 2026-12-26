@@ -50,7 +50,7 @@ def RunTerminal(message):
                 parsedLine = uinput
                 myLexer.ResetInitialise(uinput, mode == 'complex')
                 lexedTokens = myLexer.ParseText()
-                myParser.ResetParser(lexedTokens, settings.angle_unit, generation, 0, mode == 'complex') #0 is default variable set value
+                myParser.ResetParser(lexedTokens, settings.angle_unit, generation, mode == 'complex') #0 is default variable set value
                 parsedResult = myParser.Parse()
                 answer.store_result(parsedResult.value)
                 shown = display.format_number(parsedResult.value)

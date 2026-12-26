@@ -21,12 +21,13 @@ class Parser:
     def __init__(self):
         self.idx = 0
         self.tokensArray = None
+        self.tokensArrayReplica = None
         self.token = None
         self.angleUnit = 'degree'
         self.randomGenerator = None
         self.generator = None
-        self.variableVal = None
         self.complexMode = False
+        self.assigmentCount = 0
 
     def IncrementCharacter(self):
         '''Increments the index and corresponding character'''
@@ -52,48 +53,38 @@ class Parser:
             name = COMPLEX_OPERATIONS[name]
         return REGISTRY.execute(name, left, right)
 
-    def DecideRes(self, var): 
+    @staticmethod
+    def DecideRes(var, wantsTokens): 
         '''Takes in a value and returns the correct token. This is useful for later processing as integers may be considered floating point
         causing them to break'''
-        if not var % 1:
-            return Token("INT", var)
+        if type(var) != int and type(var) != float:
+            raise TypeError("Wrong variable value type.")
         else:
-            return Token("FLT", var)
-        
-    def DecideAngleUnit(self, func : str, functionOutputType : str,  *operands) -> int:
-        '''Simplifies the process of calling a function like sin since you do not have to check the angle unit for every single function call that requires it.
-        Function input type is a variable asking for the angle unit that the function requires to operate properly.'''
-        if (not func) or (not functionOutputType):
-            raise ParameterError("The parameters are missing.")
-        
-        if self.angleUnit == functionOutputType:
-            return REGISTRY.execute(func, *operands)
-        else:
-            return REGISTRY.execute(UNIT_CONVERSIONS[(self.angleUnit, functionOutputType)], REGISTRY.execute(func, *operands))
+            if not var % 1:
+                if wantsTokens:
+                    return Token("INT", var)
+                else:
+                    return int(var)
+            else:
+                if wantsTokens:
+                    return Token("FLT", var)
+                else:
+                    return float(var)
         
     def Factor(self):
         curr_token = self.token
         negative = False
         
-        if curr_token.type == 'INT':
-            self.EatToken('INT')
-                
-        elif curr_token.type == 'FLT':
-            self.EatToken('FLT')
-            
-        elif curr_token.type == 'FUNCTION':
-            self.EatToken('FUNCTION')
+        if curr_token.type in ('INT', 'FLT', 'FUNCTION', 'NEGATE'):
+            self.EatToken(curr_token.type)
             
         elif curr_token.type == 'VAR':
             self.EatToken("VAR")
-            return self.DecideRes(self.variableVal)
+            return self.DecideRes(curr_token.value, True)
             
         elif curr_token.type == 'IMAG':
             self.EatToken("IMAG")
             return Token('CPX', Complex(0, 1))
-        
-        elif curr_token.type == 'NEGATE':
-            self.EatToken("NEGATE")
             
         elif curr_token.type != 'LPAREN':
             if curr_token.type == 'EOL':
@@ -128,6 +119,12 @@ class Parser:
                 else:
                     return complexT 
         return curr_token
+
+    def PeekAhead(self):
+        if self.idx + 1 < len(self.tokensArray):
+            return self.tokensArray[self.idx + 1]
+        else:
+            raise InvalidExpressionError("Your expression is invalid as you are using peekahead on an EOF token.")
     
     def FunctionsParsing(self):
         '''Handles all function parsing. Will be optimized later'''
@@ -135,16 +132,16 @@ class Parser:
         negative = False
         leftToken = self.Factor()
         if isinstance(leftToken, ComplexToken): #a bracket holding commas, with no function in front of it
-            raise ParameterError("values separated by commas must come after a function, for example c(5, 2)")
+            raise ParameterError("Values separated by commas must come after a function, for example c(5, 2)")
         
         if leftToken.type == 'NEGATE' and self.token.type == 'FUNCTION': #we are checking for a negate token before a function, which just negates the output val
             negative = True
             leftToken = self.Factor()
         
         if leftToken.type == 'FUNCTION':
-            if self.token.type != 'LPAREN': #all of these functions NEED a left parenthesis after the function, so should error if this is not met.
+            if self.token.type != 'LPAREN': #no valid case where left parenthesis is not after function name
                 raise InvalidExpressionError("There are no brackets after the function!", self.token.position)
-            toBePassed = self.Factor() #as there will be a bracketed expression in it
+            toBePassed = self.Factor() #since the bracketed expression is in the function call
             
             if isinstance(toBePassed, Token):
                 if isinstance(toBePassed.value, Complex):
@@ -175,7 +172,7 @@ class Parser:
                 name = leftToken.value if leftToken.value == 'LOG' else MULTI_ARGUMENT.get(leftToken.value)
                 if name is None:
                     raise ParameterError(f"{leftToken.value.lower()} takes one argument", leftToken.position)
-                toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()]))
+                toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()], True))
                 
             if negative:
                 toBePassed.value = Negate(toBePassed.value)
@@ -225,7 +222,7 @@ class Parser:
     def AddSub(self):
         leftToken = self.MulDiv()
 
-        while self.token.type in ('PLUS', 'MINUS'):
+        while self.token.type in ('PLUS', 'MINUS', 'ASSIGN'):
             currentToken = self.token
 
             if currentToken.type == 'PLUS':
@@ -236,14 +233,33 @@ class Parser:
                 self.EatToken('MINUS')
                 leftToken.value = self.Operate("MINUS", leftToken.value, self.MulDiv().value)
 
+            elif currentToken.type == 'ASSIGN':                #this is more complex as we have to consider both sides.
+                nextToken = self.PeekAhead()
+                if (nextToken.type == 'VAR' or self.tokensArrayReplica[self.idx - 1].type == 'VAR') and self.assigmentCount == 0:
+                    self.assigmentCount += 1
+                    if self.tokensArrayReplica[self.idx - 1].type == 'VAR' and hasattr(self.tokensArrayReplica[self.idx - 1], 'variableName') \
+                        or (nextToken.type == 'VAR' and self.tokensArrayReplica[self.idx - 1].type == 'VAR'):
+                        variableObject = self.tokensArrayReplica[self.idx - 1]
+                        self.IncrementCharacter()
+                        valueToUse = self.AddSub()
+                        variableObject.SetNewValue(valueToUse.value)
+                        return valueToUse
+                        
+                    elif nextToken.type == 'VAR' and hasattr(nextToken, 'variableName'):
+                        self.PeekAhead().SetNewValue(leftToken.value)
+                        self.token.type = 'EOL' #stops the parser from erroring despite the fact program has already ended
+                        return leftToken        
+                else:
+                    raise InvalidExpressionError("Your variable assignment expression was invalid. Variables must be assigned X = ... or ... = X.")
         return leftToken
 
-    def ResetParser(self, newTokensArray, newAngleUnit, generatorObject, newVariableVal, complexMode=False):
+    def ResetParser(self, newTokensArray, newAngleUnit, generatorObject, complexMode=False):
         '''Resets the parser. Useful for when a parser object is used several times.'''
         self.idx = 0
+        self.assigmentCount = 0
         self.tokensArray : list = newTokensArray
+        self.tokensArrayReplica : list = self.tokensArray.copy()
         self.token : Token = self.tokensArray[self.idx]
         self.angleUnit : str = newAngleUnit
         self.generator = generatorObject
-        self.variableVal = newVariableVal
         self.complexMode = complexMode
