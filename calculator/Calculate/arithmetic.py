@@ -1,7 +1,7 @@
 from .validation import *
 from .registry import REGISTRY
 
-@REGISTRY.register("add", "Addition", 2)
+@REGISTRY.register("PLUS", "Addition", 2)
 def add(x, y):
     """Return sum of x and y. x, y must be real."""
     x = check_real(x, "x", allow_inf=True)
@@ -9,7 +9,7 @@ def add(x, y):
 
     return x + y
 
-@REGISTRY.register("subtract", "Subtraction", 2)
+@REGISTRY.register("MINUS", "Subtraction", 2)
 def subtract(x, y):
     """Return difference between x and y. x, y must be real but not both infinite."""
     x = check_real(x, "x", allow_inf=True)
@@ -18,41 +18,41 @@ def subtract(x, y):
 
     return x - y
 
-@REGISTRY.register("multiply", "Multiplication", 2)
+@REGISTRY.register("MUL", "Multiplication", 2)
 def multiply(x, y):
     """Return product of x and y. x, y must satisfy various criteria (see validate_multiply)."""
     x, y = validate_multiply(x, y)
 
     return x * y
 
-@REGISTRY.register("divide", "Division", 2)
+@REGISTRY.register("DIV", "Division", 2)
 def divide(x, y):
     """Return quotient of x and y. x, y must satisfy various criteria (see validate_divide)."""
     x, y = validate_divide(x, y)
 
     return x / y
 
-@REGISTRY.register("int_divide", "Integer division", 2)
+@REGISTRY.register("DIVINT", "Integer division", 2)
 def int_divide(x, y):
     """Return floor of quotient of x and y. x, y must satisfy various criteria (see validate_divide)."""
     x, y = validate_divide(x, y)
 
     return int(x // y) # rounds towards negative infinity, matching %
 
-@REGISTRY.register("power", "Exponentiation", 2)
+@REGISTRY.register("POWER", "Exponentiation", 2)
 def power(x, y):
     """Return y-th power of x. x, y must satisfy various criteria (see validate_power)."""
     x, y = validate_power(x, y)
 
     return x ** y
     
-@REGISTRY.register("modulus", "Remainder", 2)
+@REGISTRY.register("MOD", "Remainder", 2)
 def modulus(x, y):
     """Return remainder of x / y. x, y must satisfy various criteria (see validate_divide)."""
     x, y = validate_divide(x, y)
     return x % y
 
-@REGISTRY.register("floor", "Floor", 1)
+@REGISTRY.register("FLOOR", "Floor", 1)
 def floor(x):
     """Largest integer <= x."""
     x = check_real(x)
@@ -61,7 +61,7 @@ def floor(x):
     t = int(x)                     # Truncates towards zero
     return t - 1 if x < t else t   # x < t only for negative non-integer x
 
-@REGISTRY.register("ceil", "Ceiling", 1)
+@REGISTRY.register("CEIL", "Ceiling", 1)
 def ceil(x):
     """Smallest integer >= x."""
     x = check_real(x)
@@ -70,7 +70,7 @@ def ceil(x):
     t = int(x)
     return t + 1 if x > t else t   # x > t only for positive non-integer x
 
-@REGISTRY.register("absolute", "Absolute value", 1)
+@REGISTRY.register("ABS", "Absolute value", 1)
 def absolute(x):
     """|x|. Infinity is allowed (|+-inf| = inf); NaN is rejected."""
     x = check_real(x, allow_inf=True)

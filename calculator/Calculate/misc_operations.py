@@ -2,7 +2,7 @@ from .registry import REGISTRY
 from .validation import *
 from .roots import *
 
-@REGISTRY.register("generate_prime", "Generates the nth prime number", 1)
+@REGISTRY.register("PRIME_GEN", "Generates the nth prime number", 1)
 def generate_next_prime(starter=2): #the starter argument means that you don't have to iterate over known primes again, just set your starter
     if isinstance(starter, int) and starter >= 2:
         new_starter = starter
@@ -17,7 +17,7 @@ def generate_next_prime(starter=2): #the starter argument means that you don't h
     raise ValueError("Invalid starter")
         
 
-@REGISTRY.register("prime_factorisation", "Prime factorisation", 1)
+@REGISTRY.register("PRIME_FACTORISATION", "Prime factorisation", 1)
 def prime_factorisation(x): #returns a frequency dictionary of the prime factors. The output can be changed later
     factorisation_dict = {}
     next_prime_generated = generate_next_prime()
@@ -33,7 +33,7 @@ def prime_factorisation(x): #returns a frequency dictionary of the prime factors
             next_prime_generated = generate_next_prime(starter)
     return factorisation_dict
 
-@REGISTRY.register("lcm", "Lowest common multiple", (1, None))
+@REGISTRY.register("LCM", "Lowest common multiple", (1, None))
 def lcm(*operands):
     for operand in operands:
         if operand % 1:
@@ -50,7 +50,7 @@ def lcm(*operands):
         result = result // a * operand
     return result
 
-@REGISTRY.register("hcf", "Highest common factor", (1, None))
+@REGISTRY.register("HCF", "Highest common factor", (1, None))
 def hcf(*operands):
     if len(operands) == 1:
         return operands[0] #the highest common factor of something is itself
@@ -75,7 +75,7 @@ def hcf(*operands):
                 resultant_value = resultant_value * (factor ** power)
     return resultant_value
 
-@REGISTRY.register("new_generation", "Creates a new random number", 0)
+@REGISTRY.register("NEW_GENERATION", "Creates a new random number", 0)
 def create_generation_object(multiplier=1664525, increment=1013904223): #note that multiplier, seed and increment are all arbritary so when running you can put anything they are params for versatility
     #will use the Linear congruential generator PRNG
     seed = id(object()) ^ id([]) ^ id({})
@@ -84,6 +84,6 @@ def create_generation_object(multiplier=1664525, increment=1013904223): #note th
         seed = (multiplier * seed + increment) % 2**256
         yield seed
 
-@REGISTRY.register("output_random", "Generates a pseudorandomnumber generator based on the seed", (1,2))
+@REGISTRY.register("OUTPUT_RANDOM", "Generates a pseudorandomnumber generator based on the seed", (1,2))
 def next_generation(range, generation_object):
     return (next(generation_object) >> 2) % range

@@ -155,24 +155,24 @@ class Parser:
                     toBePassed.value = REGISTRY.execute(COMPLEX_FUNCTIONS[leftToken.value], toBePassed.value)
 
                 elif leftToken.value in ('SIN', 'COS', 'TAN', 'ARCSINE', 'ABS', 'CEIL', 'FLOOR', 'CBRT', 'LOG', 'LN'):
-                    toBePassed.value = REGISTRY.execute(''.join([key for key, val in FUNCTIONS_DICT.items() if val == leftToken.value]), toBePassed.value)
+                    toBePassed.value = REGISTRY.execute(leftToken.value, toBePassed.value)
 
                 elif leftToken.value == 'SQRT':
                     if self.complexMode and toBePassed.value < 0: #only in complex mode
                         toBePassed.value = REGISTRY.execute("complex_sqrt_negative", toBePassed.value)
                     else:
-                        toBePassed.value = REGISTRY.execute("sqrt", toBePassed.value)
+                        toBePassed.value = REGISTRY.execute("SQRT", toBePassed.value)
 
                 elif leftToken.value in MULTI_ARGUMENT:
                     toBePassed.value = REGISTRY.execute(MULTI_ARGUMENT[leftToken.value], toBePassed.value)
 
                 elif leftToken.value == 'RANDOM': #random wihout setting the seed, just a maximum value
-                    toBePassed.value = REGISTRY.execute("output_random", toBePassed.value, self.generator)
+                    toBePassed.value = REGISTRY.execute("OUTPUT_RANDOM", toBePassed.value, self.generator)
 
             elif isinstance(toBePassed, ComplexToken): #these tokens have multiple arguments and must be processed differently
                 if any(isinstance(v.value, Complex) for v in toBePassed.getValueArray()):
                     raise ParameterError(f"{leftToken.value.lower()} does not support complex numbers", leftToken.position)
-                name = 'log' if leftToken.value == 'LOG' else MULTI_ARGUMENT.get(leftToken.value)
+                name = leftToken.value if leftToken.value == 'LOG' else MULTI_ARGUMENT.get(leftToken.value)
                 if name is None:
                     raise ParameterError(f"{leftToken.value.lower()} takes one argument", leftToken.position)
                 toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()]))
@@ -201,14 +201,14 @@ class Parser:
         if self.token.type == 'FACT' and isinstance(leftToken.value, Complex):
             raise ParameterError("factorial does not support complex numbers", self.token.position)
         if self.token.type == 'FACT' and leftToken.type == 'INT':
-            leftToken.value = REGISTRY.execute("factorial", leftToken.value)
+            leftToken.value = REGISTRY.execute("FACT", leftToken.value)
             self.EatToken('FACT')
 
 
         if self.token.type == 'POWER':
             self.EatToken('POWER')
 
-            leftToken.value = self.Operate("power", leftToken.value, self.Power().value)
+            leftToken.value = self.Operate("POWER", leftToken.value, self.Power().value)
             
         return leftToken
 
@@ -220,19 +220,19 @@ class Parser:
 
             if currentToken.type == 'MUL':
                 self.EatToken('MUL')
-                leftToken.value = self.Operate("multiply", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("MUL", leftToken.value, self.Power().value)
 
             elif currentToken.type == 'DIV':
                 self.EatToken('DIV')
-                leftToken.value = self.Operate("divide", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("DIV", leftToken.value, self.Power().value)
                 
             elif currentToken.type == 'MOD':
                 self.EatToken('MOD')
-                leftToken.value = self.Operate("modulus", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("MOD", leftToken.value, self.Power().value)
                 
             elif currentToken.type == 'DIVINT':
                 self.EatToken('DIVINT')
-                leftToken.value = self.Operate("int_divide", leftToken.value, self.Power().value)
+                leftToken.value = self.Operate("DIVINT", leftToken.value, self.Power().value)
 
         return leftToken
 
@@ -244,11 +244,11 @@ class Parser:
 
             if currentToken.type == 'PLUS':
                 self.EatToken('PLUS')
-                leftToken.value = self.Operate("add", leftToken.value, self.MulDiv().value)
+                leftToken.value = self.Operate("PLUS", leftToken.value, self.MulDiv().value)
 
             elif currentToken.type == 'MINUS':
                 self.EatToken('MINUS')
-                leftToken.value = self.Operate("subtract", leftToken.value, self.MulDiv().value)
+                leftToken.value = self.Operate("MINUS", leftToken.value, self.MulDiv().value)
 
         return leftToken
 

@@ -67,7 +67,7 @@ def _positive(v, name):
         raise ValueError(name + " must be positive")
     return v
 
-@REGISTRY.register("log", "Logarithm: log(x) is natural, log(base, x) uses the given base", (1, 2))
+@REGISTRY.register("LOG", "Logarithm: log(x) is natural, log(base, x) uses the given base", (1, 2))
 def log(*operands):
     """log(x) is the natural logarithm. log(base, x) is the logarithm of x to that base."""
     if len(operands) == 1:

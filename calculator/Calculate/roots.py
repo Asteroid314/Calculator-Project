@@ -41,7 +41,7 @@ def _sqrt(s):
             break
     return x * scale
 
-@REGISTRY.register("sqrt", "Square root", 1)
+@REGISTRY.register("SQRT", "Square root", 1)
 def sqrt(s):
     """Return principal square root of s (positive number whose square is s). s must be real and >= 0."""
     s = check_real(s, "s", allow_inf=True)
@@ -50,7 +50,7 @@ def sqrt(s):
     if not res % 1: return int(res)
     else: return res
 
-@REGISTRY.register("cbrt", "Cube root", 1)
+@REGISTRY.register("CBRT", "Cube root", 1)
 def cbrt(s):
     """Return principal cube root of s (number whose cube is s). s must be real."""
     s = check_real(s, "s", allow_inf=True)

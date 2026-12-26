@@ -6,7 +6,7 @@ from ..Equation import equationmenu
 def RunTerminal(message):
     settings.load()
     mode = 'normal'
-    generation = registry.REGISTRY.execute("new_generation")
+    generation = registry.REGISTRY.execute("NEW_GENERATION")
     myLexer = lexer.Lexer()
     myParser = parser.Parser()
 
@@ -35,7 +35,7 @@ def RunTerminal(message):
                 print(registry.REGISTRY.help(uinput.strip()[4:]))
 
             elif uinput.strip().lower() in ("quit", "exit"):
-                print("Goodbye.")
+                print("Goodbye. C.L.I.V.E appreciated your presence greatly!")
                 break
 
             elif uinput.strip().lower() == "history":
