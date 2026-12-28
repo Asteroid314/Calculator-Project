@@ -22,6 +22,9 @@ From this folder:
 ## Expressions
 
 - Operators: `+ - * / ^ ! % //`, plus brackets
+- Combinations and permutations: `5C2`, `5P2`
+- Constants: `pi`, `e`
+- Variable: `X = 5` or `5 = X` stores a value
 - Implicit multiplication
 - Functions (always with brackets):
 
@@ -31,7 +34,6 @@ From this folder:
 | `sqrt(x)` `cbrt(x)` `abs(x)` `floor(x)` `ceil(x)` | |
 | `ln(x)` or `log(x)` | natural log |
 | `log(base, x)` | log to any base |
-| `c(n,r)` `p(n,r)` | combinations and permutations |
 | `hcf(a,b,...)` `lcm(a,b,...)` | highest common factor, lowest common multiple |
 | `random(n)` | whole number from 0 to n-1 |
 

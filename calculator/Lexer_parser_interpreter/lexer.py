@@ -66,7 +66,7 @@ class Lexer:
             return Token('IMAG', 'i')
 
         if result in CONSTANTS:
-            if len(self.tokens) > 0 and getattr(self.tokens[-1], 'type') == 'INT': #consider implicit multiplication
+            if self.tokens and self.tokens[-1].type in ENDS_VALUE: #consider implicit multiplication
                 self.tokens.append(Token('MUL', '*'))
             return Token('FLT', CONSTANTS[result])
         elif result in FUNCTIONS_DICT:

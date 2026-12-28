@@ -70,7 +70,7 @@ def errors_do_not_stop_the_calculator():
 
 @test
 def help_lists_operations():
-    check_shows(session("help", "help sqrt"), "Operations", "sqrt: 1 operand")
+    check_shows(session("help", "help sqrt"), "Operations", "SQRT: 1 operand")
 
 
 @test

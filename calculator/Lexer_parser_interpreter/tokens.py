@@ -40,7 +40,6 @@ class Variable:
     def SetNewValue(self, newVal):
         try:
             floatingValue = float(newVal)
-        except:
-            raise TypeError("Inappropriate variable set value")
-        finally:
-            VARIABLES[self.variableName] = floatingValue
+        except (TypeError, ValueError, OverflowError):
+            raise TypeError("Inappropriate variable set value") from None
+        VARIABLES[self.variableName] = floatingValue

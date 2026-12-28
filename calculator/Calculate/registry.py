@@ -113,8 +113,8 @@ class OperationRegistry:
                 lines.append(f"  {op.name:<{width}}  {count:<{cwidth}}  {op.description or '(no description)'}")
             return "\n".join(lines)
         name = name.strip()
-        if name not in self._operations and name.lower() in self._operations:
-            name = name.lower()
+        if name not in self._operations: # Accept any capitalisation
+            name = next((n for n in self._operations if n.lower() == name.lower()), name)
         if name not in self._operations:
             near = [n for n in self.names() if name.lower() in n.lower() or n.lower() in name.lower()]
             hint = "Did you mean: " + ", ".join(near) + "?" if near else "Type help to list the operations."

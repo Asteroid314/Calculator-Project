@@ -2,11 +2,12 @@
 from ..Calculate.complex import Complex
 from ..Calculate.registry import REGISTRY
 from ..Lexer_parser_interpreter import settings
+from ..Lexer_parser_interpreter.constants import VARIABLES
 from ..Lexer_parser_interpreter.errors import InvalidExpressionError, InvalidParenthesisError, ParameterError
 from ..Lexer_parser_interpreter.lexer import Lexer
 from ..Lexer_parser_interpreter.parser import Parser
 
-from .framework import test, check, check_close, check_raises
+from .framework import test, check, check_equal, check_close, check_raises
 
 
 def calculate(text, angle_unit="degree", complex_mode=False):
@@ -18,7 +19,7 @@ def calculate(text, angle_unit="degree", complex_mode=False):
         lexer.ResetInitialise(text, complex_mode)
         parser = Parser()
         parser.ResetParser(lexer.ParseText(), angle_unit,
-                           REGISTRY.execute("new_generation"), 0, complex_mode)
+                           REGISTRY.execute("NEW_GENERATION"), complex_mode)
         return parser.Parse().value
     finally:
         settings.angle_unit = saved_unit
@@ -64,8 +65,8 @@ def implicit_multiplication_before_brackets_and_functions():
 def functions():
     check_all([("sqrt(16)", 4), ("sqrt(2)", 1.4142135623730951), ("cbrt(27)", 3),
                ("cbrt(-8)", -2), ("abs(-3)", 3), ("floor(-2.5)", -3), ("ceil(2.1)", 3),
-               ("ln(1)", 0), ("log(2,8)", 3), ("5!", 120), ("c(5,2)", 10),
-               ("p(5,2)", 20), ("hcf(12,18)", 6), ("lcm(4,6)", 12)])
+               ("ln(1)", 0), ("log(2,8)", 3), ("5!", 120), ("5C2", 10),
+               ("5P2", 20), ("hcf(12,18)", 6), ("lcm(4,6)", 12)])
 
 
 @test
@@ -176,3 +177,38 @@ def a_minus_at_the_end_is_an_error():
     # Each input must raise an error rather than loop forever.
     for text in ["-", "2+-", "5*-", "!-"]:
         check_raises(InvalidExpressionError, calculate, text)
+
+
+@test
+def constants():
+    check_all([("pi", 3.141592653589793), ("2pi", 6.283185307179586), ("e^1", 2.718281828459045),
+               ("2.5pi", 7.853981633974483), ("(2)pi", 6.283185307179586)])
+
+
+@test
+def variable_assignment():
+    saved = dict(VARIABLES)
+    try:
+        calculate("X=5")
+        check_close(calculate("X+1"), 6)
+        calculate("7=X")
+        check_close(calculate("2X"), 14)
+    finally:
+        VARIABLES.update(saved)
+
+
+@test
+def variable_rejects_values_it_cannot_hold():
+    saved = dict(VARIABLES)
+    try:
+        check_raises(TypeError, calculate, "X=i", "degree", True)
+        check_raises(TypeError, calculate, "X=10^400")
+        check_equal(VARIABLES, saved)
+    finally:
+        VARIABLES.update(saved)
+
+
+@test
+def complex_numbers_reject_whole_number_operators():
+    for text in ("(1+i)//2", "(1+i)C2", "(1+i)P2"):
+        check_raises(ValueError, calculate, text, "degree", True)

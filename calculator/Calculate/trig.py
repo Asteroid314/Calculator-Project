@@ -155,7 +155,7 @@ def _asin_rad(ax):
     hi = base - v
     return hi, (base - hi) - v
 
-@REGISTRY.register("arcsine", "Inverse sine", 1)
+@REGISTRY.register("ARCSINE", "Inverse sine", 1)
 def arcsine(x):
     """Arcsine of x (-1 <= x <= 1) in the current angle unit."""
     x = _prepare(x)

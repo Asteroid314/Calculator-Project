@@ -3,12 +3,12 @@ from .lexer import *
 from ..Calculate.registry import REGISTRY
 from ..Calculate.complex import Complex
 
-MULTI_ARGUMENT = {'CHOOSE': 'choose', 'PERM': 'permutation', 'HCF': 'hcf', 'LCM': 'lcm'}
+MULTI_ARGUMENT = {'HCF': 'HCF', 'LCM': 'LCM'}
 
 #the registry operation used instead when a value is complex
-COMPLEX_OPERATIONS = {'add': 'complex_add', 'subtract': 'complex_subtract', 'multiply': 'complex_multiply', 
-                      'divide': 'complex_divide', 'power': 'complex_power'}
-OPERATOR_SYMBOLS = {'modulus': '%', 'int_divide': '//'}
+COMPLEX_OPERATIONS = {'PLUS': 'complex_add', 'MINUS': 'complex_subtract', 'MUL': 'complex_multiply', 
+                      'DIV': 'complex_divide', 'POWER': 'complex_power'}
+OPERATOR_SYMBOLS = {'MOD': '%', 'DIVINT': '//', 'CHOOSE': 'C', 'PERM': 'P'}
 COMPLEX_FUNCTIONS = {'CONJ': 'complex_conjugate', 'RE': 'complex_real', 'IM': 'complex_imaginary', 'ABS': 'complex_absolute'}
 
 def Negate(value):
@@ -151,8 +151,11 @@ class Parser:
                 elif leftToken.value in ('CONJ', 'RE', 'IM'): #these also accept real numbers
                     toBePassed.value = REGISTRY.execute(COMPLEX_FUNCTIONS[leftToken.value], toBePassed.value)
 
-                elif leftToken.value in ('SIN', 'COS', 'TAN', 'ARCSINE', 'ABS', 'CEIL', 'FLOOR', 'CBRT', 'LOG', 'LN'):
+                elif leftToken.value in ('SIN', 'COS', 'TAN', 'ARCSINE', 'ABS', 'CEIL', 'FLOOR', 'CBRT', 'LOG'):
                     toBePassed.value = REGISTRY.execute(leftToken.value, toBePassed.value)
+
+                elif leftToken.value == 'LN': #the natural log is LOG with one argument
+                    toBePassed.value = REGISTRY.execute("LOG", toBePassed.value)
 
                 elif leftToken.value == 'SQRT':
                     if self.complexMode and toBePassed.value < 0: #only in complex mode
@@ -172,7 +175,7 @@ class Parser:
                 name = leftToken.value if leftToken.value == 'LOG' else MULTI_ARGUMENT.get(leftToken.value)
                 if name is None:
                     raise ParameterError(f"{leftToken.value.lower()} takes one argument", leftToken.position)
-                toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()], True))
+                toBePassed = self.DecideRes(REGISTRY.execute(name, *[v.value for v in toBePassed.getValueArray()]), True)
                 
             if negative:
                 toBePassed.value = Negate(toBePassed.value)

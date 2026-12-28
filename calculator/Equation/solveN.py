@@ -19,13 +19,13 @@ class SolveN:
         self.leftTokens = None
         self.rightTokens = None
         
-    def CopyTokens(self, data):
+    def CopyTokens(self, data, variableValue):
         '''A recursive function that creates a deep copy of lexer tokens, meaning that the lexer does not need to be reinitialised
-        which would waste a lot of memory / time'''
+        which would waste a lot of memory / time. Each variable in the copy takes the value variableValue'''
         if type(data) == list:
-            return [self.CopyTokens(item) for item in data]
+            return [self.CopyTokens(item, variableValue) for item in data]
         if hasattr(data, 'type') and hasattr(data, 'value'):
-            return Token(data.type, data.value)
+            return Token(data.type, variableValue if data.type == 'VAR' else data.value)
         else:
             raise MalformationError("Only tokens should be passed into this function")
             
@@ -75,9 +75,9 @@ class SolveN:
         and returns the difference between two sides'''
         self.CheckForEditingUndefined(leftTokens=self.leftTokens, rightTokens=self.rightTokens)
         
-        self.parser.ResetParser(self.CopyTokens(self.leftTokens), self.angleUnit, self.generator, variableValue)
+        self.parser.ResetParser(self.CopyTokens(self.leftTokens, variableValue), self.angleUnit, self.generator)
         left_res = self.parser.Parse().value # Parse() requires the whole side to be consumed
-        self.parser.ResetParser(self.CopyTokens(self.rightTokens), self.angleUnit, self.generator, variableValue)
+        self.parser.ResetParser(self.CopyTokens(self.rightTokens, variableValue), self.angleUnit, self.generator)
         right_res = self.parser.Parse().value
         
         return left_res - right_res
